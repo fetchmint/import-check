@@ -1,0 +1,52 @@
+{
+  "Channels__c": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Invoice__c/picklist-values/012000000000000AAA/Channels__c",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Email",
+        "validFor": [],
+        "value": "Email"
+      },
+      {
+        "attributes": null,
+        "label": "Post",
+        "validFor": [],
+        "value": "Post"
+      },
+      {
+        "attributes": null,
+        "label": "Portal",
+        "validFor": [],
+        "value": "Portal"
+      }
+    ]
+  },
+  "Status__c": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Invoice__c/picklist-values/012000000000000AAA/Status__c",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Draft",
+        "validFor": [],
+        "value": "Draft"
+      },
+      {
+        "attributes": null,
+        "label": "Sent",
+        "validFor": [],
+        "value": "Sent"
+      },
+      {
+        "attributes": null,
+        "label": "Paid",
+        "validFor": [],
+        "value": "Paid"
+      }
+    ]
+  }
+}

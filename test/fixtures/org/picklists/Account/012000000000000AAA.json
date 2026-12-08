@@ -1,0 +1,455 @@
+{
+  "Industry": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Account/picklist-values/012000000000000AAA/Industry",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Agriculture",
+        "validFor": [],
+        "value": "Agriculture"
+      },
+      {
+        "attributes": null,
+        "label": "Construction",
+        "validFor": [],
+        "value": "Construction"
+      },
+      {
+        "attributes": null,
+        "label": "Food & Beverage",
+        "validFor": [],
+        "value": "Food & Beverage"
+      },
+      {
+        "attributes": null,
+        "label": "Hospitality",
+        "validFor": [],
+        "value": "Hospitality"
+      },
+      {
+        "attributes": null,
+        "label": "Manufacturing",
+        "validFor": [],
+        "value": "Manufacturing"
+      },
+      {
+        "attributes": null,
+        "label": "Retail",
+        "validFor": [],
+        "value": "Retail"
+      },
+      {
+        "attributes": null,
+        "label": "Transportation",
+        "validFor": [],
+        "value": "Transportation"
+      },
+      {
+        "attributes": null,
+        "label": "Other",
+        "validFor": [],
+        "value": "Other"
+      }
+    ]
+  },
+  "Type": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Account/picklist-values/012000000000000AAA/Type",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Prospect",
+        "validFor": [],
+        "value": "Prospect"
+      },
+      {
+        "attributes": null,
+        "label": "Customer - Direct",
+        "validFor": [],
+        "value": "Customer - Direct"
+      },
+      {
+        "attributes": null,
+        "label": "Customer - Channel",
+        "validFor": [],
+        "value": "Customer - Channel"
+      },
+      {
+        "attributes": null,
+        "label": "Channel Partner / Reseller",
+        "validFor": [],
+        "value": "Channel Partner / Reseller"
+      },
+      {
+        "attributes": null,
+        "label": "Other",
+        "validFor": [],
+        "value": "Other"
+      }
+    ]
+  },
+  "BillingCountryCode": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Account/picklist-values/012000000000000AAA/BillingCountryCode",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Austria",
+        "validFor": [],
+        "value": "AT"
+      },
+      {
+        "attributes": null,
+        "label": "Belgium",
+        "validFor": [],
+        "value": "BE"
+      },
+      {
+        "attributes": null,
+        "label": "Denmark",
+        "validFor": [],
+        "value": "DK"
+      },
+      {
+        "attributes": null,
+        "label": "France",
+        "validFor": [],
+        "value": "FR"
+      },
+      {
+        "attributes": null,
+        "label": "Germany",
+        "validFor": [],
+        "value": "DE"
+      },
+      {
+        "attributes": null,
+        "label": "Ireland",
+        "validFor": [],
+        "value": "IE"
+      },
+      {
+        "attributes": null,
+        "label": "Italy",
+        "validFor": [],
+        "value": "IT"
+      },
+      {
+        "attributes": null,
+        "label": "Luxembourg",
+        "validFor": [],
+        "value": "LU"
+      },
+      {
+        "attributes": null,
+        "label": "Netherlands",
+        "validFor": [],
+        "value": "NL"
+      },
+      {
+        "attributes": null,
+        "label": "Poland",
+        "validFor": [],
+        "value": "PL"
+      },
+      {
+        "attributes": null,
+        "label": "Portugal",
+        "validFor": [],
+        "value": "PT"
+      },
+      {
+        "attributes": null,
+        "label": "Spain",
+        "validFor": [],
+        "value": "ES"
+      },
+      {
+        "attributes": null,
+        "label": "Switzerland",
+        "validFor": [],
+        "value": "CH"
+      },
+      {
+        "attributes": null,
+        "label": "United Kingdom",
+        "validFor": [],
+        "value": "GB"
+      },
+      {
+        "attributes": null,
+        "label": "United States",
+        "validFor": [],
+        "value": "US"
+      }
+    ]
+  },
+  "ShippingCountryCode": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Account/picklist-values/012000000000000AAA/ShippingCountryCode",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Austria",
+        "validFor": [],
+        "value": "AT"
+      },
+      {
+        "attributes": null,
+        "label": "Belgium",
+        "validFor": [],
+        "value": "BE"
+      },
+      {
+        "attributes": null,
+        "label": "Denmark",
+        "validFor": [],
+        "value": "DK"
+      },
+      {
+        "attributes": null,
+        "label": "France",
+        "validFor": [],
+        "value": "FR"
+      },
+      {
+        "attributes": null,
+        "label": "Germany",
+        "validFor": [],
+        "value": "DE"
+      },
+      {
+        "attributes": null,
+        "label": "Ireland",
+        "validFor": [],
+        "value": "IE"
+      },
+      {
+        "attributes": null,
+        "label": "Italy",
+        "validFor": [],
+        "value": "IT"
+      },
+      {
+        "attributes": null,
+        "label": "Luxembourg",
+        "validFor": [],
+        "value": "LU"
+      },
+      {
+        "attributes": null,
+        "label": "Netherlands",
+        "validFor": [],
+        "value": "NL"
+      },
+      {
+        "attributes": null,
+        "label": "Poland",
+        "validFor": [],
+        "value": "PL"
+      },
+      {
+        "attributes": null,
+        "label": "Portugal",
+        "validFor": [],
+        "value": "PT"
+      },
+      {
+        "attributes": null,
+        "label": "Spain",
+        "validFor": [],
+        "value": "ES"
+      },
+      {
+        "attributes": null,
+        "label": "Switzerland",
+        "validFor": [],
+        "value": "CH"
+      },
+      {
+        "attributes": null,
+        "label": "United Kingdom",
+        "validFor": [],
+        "value": "GB"
+      },
+      {
+        "attributes": null,
+        "label": "United States",
+        "validFor": [],
+        "value": "US"
+      }
+    ]
+  },
+  "Segment__c": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Account/picklist-values/012000000000000AAA/Segment__c",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Retail",
+        "validFor": [],
+        "value": "Retail"
+      },
+      {
+        "attributes": null,
+        "label": "Horeca",
+        "validFor": [],
+        "value": "Horeca"
+      },
+      {
+        "attributes": null,
+        "label": "KMO",
+        "validFor": [],
+        "value": "KMO"
+      },
+      {
+        "attributes": null,
+        "label": "Overheid",
+        "validFor": [],
+        "value": "Overheid"
+      },
+      {
+        "attributes": null,
+        "label": "Grondstoffen",
+        "validFor": [],
+        "value": "Grondstoffen"
+      },
+      {
+        "attributes": null,
+        "label": "Logistiek",
+        "validFor": [],
+        "value": "Logistiek"
+      }
+    ]
+  },
+  "Region__c": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Account/picklist-values/012000000000000AAA/Region__c",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Vlaanderen",
+        "validFor": [],
+        "value": "Vlaanderen"
+      },
+      {
+        "attributes": null,
+        "label": "Wallonië",
+        "validFor": [],
+        "value": "Wallonië"
+      },
+      {
+        "attributes": null,
+        "label": "Brussel",
+        "validFor": [],
+        "value": "Brussel"
+      }
+    ]
+  },
+  "Province__c": {
+    "controllerValues": {
+      "Vlaanderen": 0,
+      "Wallonië": 1,
+      "Brussel": 2
+    },
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Account/picklist-values/012000000000000AAA/Province__c",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Antwerpen",
+        "validFor": [
+          0
+        ],
+        "value": "Antwerpen"
+      },
+      {
+        "attributes": null,
+        "label": "Limburg",
+        "validFor": [
+          0
+        ],
+        "value": "Limburg"
+      },
+      {
+        "attributes": null,
+        "label": "Oost-Vlaanderen",
+        "validFor": [
+          0
+        ],
+        "value": "Oost-Vlaanderen"
+      },
+      {
+        "attributes": null,
+        "label": "Vlaams-Brabant",
+        "validFor": [
+          0
+        ],
+        "value": "Vlaams-Brabant"
+      },
+      {
+        "attributes": null,
+        "label": "West-Vlaanderen",
+        "validFor": [
+          0
+        ],
+        "value": "West-Vlaanderen"
+      },
+      {
+        "attributes": null,
+        "label": "Henegouwen",
+        "validFor": [
+          1
+        ],
+        "value": "Henegouwen"
+      },
+      {
+        "attributes": null,
+        "label": "Luik",
+        "validFor": [
+          1
+        ],
+        "value": "Luik"
+      },
+      {
+        "attributes": null,
+        "label": "Luxemburg",
+        "validFor": [
+          1
+        ],
+        "value": "Luxemburg"
+      },
+      {
+        "attributes": null,
+        "label": "Namen",
+        "validFor": [
+          1
+        ],
+        "value": "Namen"
+      },
+      {
+        "attributes": null,
+        "label": "Waals-Brabant",
+        "validFor": [
+          1
+        ],
+        "value": "Waals-Brabant"
+      },
+      {
+        "attributes": null,
+        "label": "Brussel",
+        "validFor": [
+          2
+        ],
+        "value": "Brussel"
+      }
+    ]
+  }
+}

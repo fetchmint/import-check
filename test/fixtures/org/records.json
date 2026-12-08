@@ -1,0 +1,87 @@
+{
+  "Account": [
+    {
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v66.0/sobjects/Account/0015g00000Ab1CdAAJ"
+      },
+      "Id": "0015g00000Ab1CdAAJ",
+      "Name": "Groep Vermeulen",
+      "BillingCity": "Antwerpen",
+      "Customer_Number__c": "K-0001",
+      "RecordTypeId": "0125g000000Kq1AAAS"
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v66.0/sobjects/Account/0015g00000Ab1CeAAJ"
+      },
+      "Id": "0015g00000Ab1CeAAJ",
+      "Name": "Slagerij Peeters",
+      "BillingCity": "Leuven",
+      "Customer_Number__c": "K-0002",
+      "RecordTypeId": "0125g000000Kq1AAAS"
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v66.0/sobjects/Account/0015g00000Ab1CfAAJ"
+      },
+      "Id": "0015g00000Ab1CfAAJ",
+      "Name": "Bakkerij Janssens",
+      "BillingCity": "Gent",
+      "Customer_Number__c": "K-0010",
+      "RecordTypeId": "0125g000000Kq1AAAS"
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v66.0/sobjects/Account/0015g00000Ab1CgAAJ"
+      },
+      "Id": "0015g00000Ab1CgAAJ",
+      "Name": "Bakkerij Janssens",
+      "BillingCity": "Hasselt",
+      "Customer_Number__c": "K-0021",
+      "RecordTypeId": "0125g000000Kq1AAAS"
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v66.0/sobjects/Account/0015g00000Ab1ChAAJ"
+      },
+      "Id": "0015g00000Ab1ChAAJ",
+      "Name": "Bakkerij Janssens",
+      "BillingCity": "Brugge",
+      "Customer_Number__c": "K-0033",
+      "RecordTypeId": "0125g000000Kq1AAAS"
+    }
+  ],
+  "User": [
+    {
+      "attributes": {
+        "type": "User",
+        "url": "/services/data/v66.0/sobjects/User/0055g00000Xy7PqAAJ"
+      },
+      "Id": "0055g00000Xy7PqAAJ",
+      "Username": "an.verstraete@example.com.demo",
+      "Email": "an.verstraete@example.com",
+      "Name": "An Verstraete",
+      "IsActive": true,
+      "FirstName": "An",
+      "LastName": "Verstraete"
+    },
+    {
+      "attributes": {
+        "type": "User",
+        "url": "/services/data/v66.0/sobjects/User/0055g00000Xy7PrAAJ"
+      },
+      "Id": "0055g00000Xy7PrAAJ",
+      "Username": "piet.declercq@example.com.demo",
+      "Email": "piet.declercq@example.com",
+      "Name": "Piet De Clercq",
+      "IsActive": false,
+      "FirstName": "Piet",
+      "LastName": "De Clercq"
+    }
+  ]
+}

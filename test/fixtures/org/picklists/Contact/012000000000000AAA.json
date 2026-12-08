@@ -1,0 +1,136 @@
+{
+  "Salutation": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Contact/picklist-values/012000000000000AAA/Salutation",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Mr.",
+        "validFor": [],
+        "value": "Mr."
+      },
+      {
+        "attributes": null,
+        "label": "Ms.",
+        "validFor": [],
+        "value": "Ms."
+      },
+      {
+        "attributes": null,
+        "label": "Mrs.",
+        "validFor": [],
+        "value": "Mrs."
+      },
+      {
+        "attributes": null,
+        "label": "Dr.",
+        "validFor": [],
+        "value": "Dr."
+      },
+      {
+        "attributes": null,
+        "label": "Prof.",
+        "validFor": [],
+        "value": "Prof."
+      }
+    ]
+  },
+  "MailingCountryCode": {
+    "controllerValues": {},
+    "defaultValue": null,
+    "url": "/services/data/v66.0/ui-api/object-info/Contact/picklist-values/012000000000000AAA/MailingCountryCode",
+    "values": [
+      {
+        "attributes": null,
+        "label": "Austria",
+        "validFor": [],
+        "value": "AT"
+      },
+      {
+        "attributes": null,
+        "label": "Belgium",
+        "validFor": [],
+        "value": "BE"
+      },
+      {
+        "attributes": null,
+        "label": "Denmark",
+        "validFor": [],
+        "value": "DK"
+      },
+      {
+        "attributes": null,
+        "label": "France",
+        "validFor": [],
+        "value": "FR"
+      },
+      {
+        "attributes": null,
+        "label": "Germany",
+        "validFor": [],
+        "value": "DE"
+      },
+      {
+        "attributes": null,
+        "label": "Ireland",
+        "validFor": [],
+        "value": "IE"
+      },
+      {
+        "attributes": null,
+        "label": "Italy",
+        "validFor": [],
+        "value": "IT"
+      },
+      {
+        "attributes": null,
+        "label": "Luxembourg",
+        "validFor": [],
+        "value": "LU"
+      },
+      {
+        "attributes": null,
+        "label": "Netherlands",
+        "validFor": [],
+        "value": "NL"
+      },
+      {
+        "attributes": null,
+        "label": "Poland",
+        "validFor": [],
+        "value": "PL"
+      },
+      {
+        "attributes": null,
+        "label": "Portugal",
+        "validFor": [],
+        "value": "PT"
+      },
+      {
+        "attributes": null,
+        "label": "Spain",
+        "validFor": [],
+        "value": "ES"
+      },
+      {
+        "attributes": null,
+        "label": "Switzerland",
+        "validFor": [],
+        "value": "CH"
+      },
+      {
+        "attributes": null,
+        "label": "United Kingdom",
+        "validFor": [],
+        "value": "GB"
+      },
+      {
+        "attributes": null,
+        "label": "United States",
+        "validFor": [],
+        "value": "US"
+      }
+    ]
+  }
+}

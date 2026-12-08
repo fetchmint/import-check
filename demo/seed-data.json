@@ -1,0 +1,418 @@
+{
+  "users": [
+    {
+      "FirstName": "An",
+      "LastName": "Verstraete",
+      "Email": "an.verstraete@example.com",
+      "active": true
+    },
+    {
+      "FirstName": "Piet",
+      "LastName": "De Clercq",
+      "Email": "piet.declercq@example.com",
+      "active": false
+    }
+  ],
+  "accounts": [
+    {
+      "Name": "Groep Vermeulen",
+      "Customer_Number__c": "K-0001",
+      "RecordType": "Customer",
+      "Segment__c": "KMO",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Antwerpen",
+      "BillingCity": "Antwerpen",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Slagerij Peeters",
+      "Customer_Number__c": "K-0002",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Vlaams-Brabant",
+      "BillingCity": "Leuven",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Brasserie Lambert",
+      "Customer_Number__c": "K-0003",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Wallonië",
+      "Province__c": "Namen",
+      "BillingCity": "Namur",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Drukkerij Maes",
+      "Customer_Number__c": "K-0004",
+      "RecordType": "Customer",
+      "Segment__c": "KMO",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Oost-Vlaanderen",
+      "BillingCity": "Aalst",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Boulangerie Dubois",
+      "Customer_Number__c": "K-0005",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Wallonië",
+      "Province__c": "Luik",
+      "BillingCity": "Liège",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Eetcafé De Kroon",
+      "Customer_Number__c": "K-0006",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Vlaanderen",
+      "Province__c": "West-Vlaanderen",
+      "BillingCity": "Kortrijk",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Schoolgroep De Linde",
+      "Customer_Number__c": "K-0007",
+      "RecordType": "Customer",
+      "Segment__c": "Overheid",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Limburg",
+      "BillingCity": "Genk",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Molens Claes",
+      "Customer_Number__c": "K-0008",
+      "RecordType": "Supplier",
+      "Segment__c": "Grondstoffen",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Limburg",
+      "BillingCity": "Sint-Truiden",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Transport Wouters",
+      "Customer_Number__c": "K-0009",
+      "RecordType": "Supplier",
+      "Segment__c": "Logistiek",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Antwerpen",
+      "BillingCity": "Geel",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Bakkerij Janssens",
+      "Customer_Number__c": "K-0010",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Oost-Vlaanderen",
+      "BillingCity": "Gent",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Hotel Ter Duinen",
+      "Customer_Number__c": "K-0011",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Vlaanderen",
+      "Province__c": "West-Vlaanderen",
+      "BillingCity": "Oostende",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Chocolaterie Leroy",
+      "Customer_Number__c": "K-0012",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Brussel",
+      "Province__c": "Brussel",
+      "BillingCity": "Elsene",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Koffiebranderij Mertens",
+      "Customer_Number__c": "K-0013",
+      "RecordType": "Customer",
+      "Segment__c": "KMO",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Antwerpen",
+      "BillingCity": "Mechelen",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Boucherie Renard",
+      "Customer_Number__c": "K-0014",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Wallonië",
+      "Province__c": "Henegouwen",
+      "BillingCity": "Charleroi",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Restaurant Le Moulin",
+      "Customer_Number__c": "K-0015",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Wallonië",
+      "Province__c": "Luxemburg",
+      "BillingCity": "Arlon",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Woonzorgcentrum Hof ter Beke",
+      "Customer_Number__c": "K-0016",
+      "RecordType": "Customer",
+      "Segment__c": "Overheid",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Vlaams-Brabant",
+      "BillingCity": "Halle",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Suikerfabriek Hermans",
+      "Customer_Number__c": "K-0017",
+      "RecordType": "Supplier",
+      "Segment__c": "Grondstoffen",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Vlaams-Brabant",
+      "BillingCity": "Tienen",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Groothandel Goossens",
+      "Customer_Number__c": "K-0018",
+      "RecordType": "Customer",
+      "Segment__c": "KMO",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Antwerpen",
+      "BillingCity": "Turnhout",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Traiteur Collard",
+      "Customer_Number__c": "K-0019",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Wallonië",
+      "Province__c": "Waals-Brabant",
+      "BillingCity": "Wavre",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Feestzaal De Gouden Leeuw",
+      "Customer_Number__c": "K-0020",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Oost-Vlaanderen",
+      "BillingCity": "Sint-Niklaas",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Bakkerij Janssens",
+      "Customer_Number__c": "K-0021",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Limburg",
+      "BillingCity": "Hasselt",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Zuivelhoeve Willems",
+      "Customer_Number__c": "K-0022",
+      "RecordType": "Supplier",
+      "Segment__c": "Grondstoffen",
+      "Region__c": "Vlaanderen",
+      "Province__c": "West-Vlaanderen",
+      "BillingCity": "Roeselare",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Logistique Fontaine",
+      "Customer_Number__c": "K-0023",
+      "RecordType": "Supplier",
+      "Segment__c": "Logistiek",
+      "Region__c": "Wallonië",
+      "Province__c": "Henegouwen",
+      "BillingCity": "Mouscron",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Pâtisserie Simon",
+      "Customer_Number__c": "K-0024",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Brussel",
+      "Province__c": "Brussel",
+      "BillingCity": "Ukkel",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Brouwerij De Vos",
+      "Customer_Number__c": "K-0025",
+      "RecordType": "Customer",
+      "Segment__c": "KMO",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Oost-Vlaanderen",
+      "BillingCity": "Oudenaarde",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Cafetaria Sporthal Ter Heide",
+      "Customer_Number__c": "K-0026",
+      "RecordType": "Customer",
+      "Segment__c": "Overheid",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Antwerpen",
+      "BillingCity": "Lier",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Superette Mathieu",
+      "Customer_Number__c": "K-0027",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Wallonië",
+      "Province__c": "Namen",
+      "BillingCity": "Dinant",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Kaashandel Pauwels",
+      "Customer_Number__c": "K-0028",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Vlaams-Brabant",
+      "BillingCity": "Aarschot",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Bistro Het Pleintje",
+      "Customer_Number__c": "K-0029",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Brussel",
+      "Province__c": "Brussel",
+      "BillingCity": "Etterbeek",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Verpakkingen Coppens",
+      "Customer_Number__c": "K-0030",
+      "RecordType": "Supplier",
+      "Segment__c": "Logistiek",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Oost-Vlaanderen",
+      "BillingCity": "Dendermonde",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Boulangerie Lejeune",
+      "Customer_Number__c": "K-0031",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Wallonië",
+      "Province__c": "Luik",
+      "BillingCity": "Verviers",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Hogeschool Campus Noord",
+      "Customer_Number__c": "K-0032",
+      "RecordType": "Customer",
+      "Segment__c": "Overheid",
+      "Region__c": "Brussel",
+      "Province__c": "Brussel",
+      "BillingCity": "Schaarbeek",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Bakkerij Janssens",
+      "Customer_Number__c": "K-0033",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Vlaanderen",
+      "Province__c": "West-Vlaanderen",
+      "BillingCity": "Brugge",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Hostellerie Gérard",
+      "Customer_Number__c": "K-0034",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Wallonië",
+      "Province__c": "Luxemburg",
+      "BillingCity": "Bastogne",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Tearoom Smets",
+      "Customer_Number__c": "K-0035",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Limburg",
+      "BillingCity": "Tongeren",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Catering Aerts",
+      "Customer_Number__c": "K-0036",
+      "RecordType": "Customer",
+      "Segment__c": "KMO",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Vlaams-Brabant",
+      "BillingCity": "Vilvoorde",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Épicerie Piron",
+      "Customer_Number__c": "K-0037",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Wallonië",
+      "Province__c": "Waals-Brabant",
+      "BillingCity": "Nivelles",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Delicatessen Stevens",
+      "Customer_Number__c": "K-0038",
+      "RecordType": "Customer",
+      "Segment__c": "Retail",
+      "Region__c": "Vlaanderen",
+      "Province__c": "West-Vlaanderen",
+      "BillingCity": "Ieper",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Meelfabriek Bogaert",
+      "Customer_Number__c": "K-0039",
+      "RecordType": "Supplier",
+      "Segment__c": "Grondstoffen",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Oost-Vlaanderen",
+      "BillingCity": "Eeklo",
+      "BillingCountry": "Belgium"
+    },
+    {
+      "Name": "Frituur Van Damme",
+      "Customer_Number__c": "K-0040",
+      "RecordType": "Customer",
+      "Segment__c": "Horeca",
+      "Region__c": "Vlaanderen",
+      "Province__c": "Antwerpen",
+      "BillingCity": "Mol",
+      "BillingCountry": "Belgium"
+    }
+  ]
+}

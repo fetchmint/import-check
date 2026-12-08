@@ -1,0 +1,6 @@
+{
+  "name": "sf-import-check-demo",
+  "namespace": "",
+  "packageDirectories": [{ "path": "force-app", "default": true }],
+  "sourceApiVersion": "66.0"
+}

@@ -198,7 +198,8 @@ function countryCodeField(describe: Describe, field: Field): Field | undefined {
 function convertCell(describe: Describe, field: Field, raw: Cell, pv: PicklistValues | undefined, recordType: string): Converted {
   const text = cellText(raw);
   const country = countryCodeField(describe, field);
-  if (field.type === 'picklist' || field.type === 'multipicklist') return checkPicklist(text, field, allowedValues(field, pv), recordType);
+  // Picklists get the untrimmed text: stray spaces are a mismatch to fix and mark.
+  if (field.type === 'picklist' || field.type === 'multipicklist') return checkPicklist(typeof raw === 'string' ? raw : text, field, allowedValues(field, pv), recordType);
   if (country) return checkCountry(text, country);
   if (field.type === 'id') return isValidId(text) ? { value: text } : { value: null, finding: { check: 'lookup.badId', params: { value: text } } };
   return convert(raw, field);

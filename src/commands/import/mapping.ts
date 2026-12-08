@@ -3,10 +3,10 @@ import { writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { SfCommand } from '@salesforce/sf-plugins-core';
 import { SfError } from '@salesforce/core';
-import { checkSheet } from '../../lib/check.js';
-import { mappingYaml } from '../../lib/mapping.js';
-import { connectionOrg } from '../../lib/org.js';
-import { readSheet } from '../../lib/read.js';
+import { checkSheet } from '../../core/check.js';
+import { mappingYaml } from '../../core/mapping.js';
+import { connectionOrg } from '../../core/org.js';
+import { readSheet } from '../../core/read.js';
 import { orgFlags, outputPath } from './check.js';
 
 export type MappingResult = { mappingFile: string; mapped: number; unknown: number };

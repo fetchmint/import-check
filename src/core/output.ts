@@ -1,0 +1,168 @@
+import { writeFile } from 'node:fs/promises';
+import ExcelJS from 'exceljs';
+import { stringify } from 'csv-stringify/sync';
+import type { Issue, Result } from './check.js';
+import { label, message, title, type CheckId, type Lang, type Severity } from './messages.js';
+import type { Field } from './org.js';
+
+export type Problem = { check: CheckId; severity: Severity; count: number };
+
+export type Stats = {
+  rows: number;
+  ok: number;
+  warnings: number;
+  errors: number;
+  fixed: number;
+  emptyRows: number;
+  problems: Problem[];
+};
+
+const RANK: Record<Severity, number> = { error: 0, warning: 1, fixed: 2 };
+
+export function stats(result: Result): Stats {
+  const counts = new Map<CheckId, Problem>();
+  for (const i of result.issues) {
+    const p = counts.get(i.check) ?? { check: i.check, severity: i.severity, count: 0 };
+    p.count++;
+    counts.set(i.check, p);
+  }
+  const count = (s: string): number => result.rowStatus.filter((x) => x === s).length;
+  return {
+    rows: result.sheet.rows.length,
+    ok: count('ok'),
+    warnings: count('warning'),
+    errors: count('error'),
+    fixed: result.issues.filter((i) => i.severity === 'fixed').length,
+    emptyRows: result.sheet.emptyRows.length,
+    problems: [...counts.values()].sort((a, b) => RANK[a.severity] - RANK[b.severity] || b.count - a.count),
+  };
+}
+
+const FILL: Record<Severity | 'ok', string> = { error: 'FFFFC7CE', warning: 'FFFFEB9C', fixed: 'FFDDEBF7', ok: 'FFC6EFCE' };
+const fill = (argb: string): ExcelJS.Fill => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+const worst = (issues: Issue[]): Severity => issues.map((i) => i.severity).sort((a, b) => RANK[a] - RANK[b])[0];
+const STATUS = { ok: 'ok', warning: 'warning', error: 'error' } as const;
+
+export type ReportInfo = { file: string; org: string; now: Date };
+
+/** The annotated workbook: Data (original layout + Status + Issues, coloured cells with comments), Summary, Fields. */
+export async function writeChecked(result: Result, path: string, lang: Lang, info: ReportInfo): Promise<void> {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'sf-import-check';
+  wb.created = info.now;
+  wb.modified = info.now;
+  const { sheet, columns, issues } = result;
+  const OFFSET = 2; // Status and Issues come first, so the client can filter on them.
+
+  const data = wb.addWorksheet(label('data', lang), { views: [{ state: 'frozen', ySplit: 1, xSplit: OFFSET }] });
+  data.addRow([label('status', lang), label('issues', lang), ...sheet.headers]);
+  data.getRow(1).font = { bold: true };
+  const byCell = new Map<string, Issue[]>();
+  const byRow = new Map<number, Issue[]>();
+  for (const i of issues) {
+    const key = `${i.row ?? 'h'}:${i.col ?? '-'}`;
+    byCell.set(key, [...(byCell.get(key) ?? []), i]);
+    if (i.row !== undefined) byRow.set(i.row, [...(byRow.get(i.row) ?? []), i]);
+  }
+  const annotate = (cell: ExcelJS.Cell, list: Issue[]): void => {
+    cell.fill = fill(FILL[worst(list)]);
+    cell.note = list.map((i) => message(i.check, lang, i.params)).join('\n\n');
+  };
+  columns.forEach((c) => {
+    const list = byCell.get(`h:${c.index}`);
+    if (list) annotate(data.getRow(1).getCell(c.index + 1 + OFFSET), list);
+  });
+
+  sheet.rows.forEach((row, r) => {
+    const status = result.rowStatus[r];
+    const rowIssues = byRow.get(r) ?? [];
+    const summary = [...new Set(rowIssues.map((i) => (i.col === undefined ? `${title(i.check, lang)}: ${i.params.field}` : `${sheet.headers[i.col]}: ${title(i.check, lang)}`)))];
+    const xr = data.addRow([label(STATUS[status], lang), summary.join('; '), ...row.cells]);
+    xr.getCell(1).fill = fill(FILL[status]);
+    row.cells.forEach((v, c) => {
+      const cell = xr.getCell(c + 1 + OFFSET);
+      if (v instanceof Date) cell.numFmt = 'dd/mm/yyyy';
+      const list = byCell.get(`${r}:${c}`);
+      if (list) annotate(cell, list);
+    });
+  });
+  data.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: sheet.headers.length + OFFSET } };
+  data.getColumn(1).width = 14;
+  data.getColumn(2).width = 48;
+  sheet.headers.forEach((h, i) => {
+    const longest = Math.max(h.length, ...sheet.rows.slice(0, 200).map((r) => String(r.cells[i] ?? '').length));
+    data.getColumn(i + 1 + OFFSET).width = Math.min(40, Math.max(10, longest + 2));
+  });
+
+  writeSummary(wb.addWorksheet(label('summary', lang)), result, lang, info);
+  writeFields(wb.addWorksheet(label('fields', lang)), result, lang);
+  await wb.xlsx.writeFile(path);
+}
+
+function writeSummary(ws: ExcelJS.Worksheet, result: Result, lang: Lang, info: ReportInfo): void {
+  const s = stats(result);
+  ws.columns = [{ width: 34 }, { width: 16 }, { width: 10 }];
+  ws.addRow(['sf-import-check']).font = { bold: true, size: 14 };
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const when = `${info.now.getFullYear()}-${pad(info.now.getMonth() + 1)}-${pad(info.now.getDate())} ${pad(info.now.getHours())}:${pad(info.now.getMinutes())}`;
+  for (const [k, v] of [
+    ['file', info.file],
+    ['object', `${result.describe.label} (${result.describe.name})`],
+    ['operation', result.operation + (result.matchField ? ` (${result.matchField})` : '')],
+    ['org', info.org],
+    ['checkedAt', when],
+  ] as const) {
+    ws.addRow([label(k, lang), v]);
+  }
+  ws.addRow([]);
+  const counts: Array<[Parameters<typeof label>[0], number, string?]> = [
+    ['rows', s.rows],
+    ['rowsOk', s.ok, FILL.ok],
+    ['rowsWarning', s.warnings, FILL.warning],
+    ['rowsError', s.errors, FILL.error],
+    ['cellsFixed', s.fixed, FILL.fixed],
+    ['emptyRows', s.emptyRows],
+  ];
+  for (const [k, n, color] of counts) {
+    const r = ws.addRow([label(k, lang), n]);
+    if (color) r.getCell(2).fill = fill(color);
+  }
+  ws.addRow([]);
+  ws.addRow([label('problems', lang)]).font = { bold: true };
+  ws.addRow([label('check', lang), label('severity', lang), label('count', lang)]).font = { bold: true };
+  for (const p of s.problems) {
+    const r = ws.addRow([title(p.check, lang), label(p.severity, lang), p.count]);
+    r.getCell(2).fill = fill(FILL[p.severity]);
+  }
+  ws.addRow([]);
+  ws.addRow([label('notChecked', lang)]).font = { italic: true };
+}
+
+function typeLabel(f: Field): string {
+  if (f.type === 'reference') return `Lookup(${f.referenceTo.join(', ')})`;
+  if (['string', 'textarea', 'email', 'url', 'phone'].includes(f.type)) return `${f.type}(${f.length})`;
+  if (['double', 'currency', 'percent'].includes(f.type)) return `${f.type}(${f.precision},${f.scale})`;
+  return f.type;
+}
+
+function writeFields(ws: ExcelJS.Worksheet, result: Result, lang: Lang): void {
+  ws.columns = [{ width: 24 }, { width: 24 }, { width: 24 }, { width: 18 }, { width: 10 }, { width: 80 }];
+  ws.addRow(['column', 'field', 'label', 'type', 'required', 'allowed'].map((k) => label(k as Parameters<typeof label>[0], lang))).font = { bold: true };
+  for (const c of result.columns) {
+    if (c.status !== 'mapped' || !c.field) continue;
+    const f = c.field;
+    const allowed = result.allowed[f.name]?.join(', ') ?? '';
+    ws.addRow([c.header, c.matchBy ? `${f.name} (${c.matchBy})` : f.name, f.label, typeLabel(f), result.required.has(f.name) ? label('yes', lang) : '', allowed]);
+  }
+}
+
+/** UTF-8, comma-separated, API-name headers, fixes applied, lookups as IDs, only rows without errors. */
+export async function writeClean(result: Result, path: string): Promise<number> {
+  const cols = result.columns.filter((c) => c.status === 'mapped');
+  const records = [cols.map((c) => c.field!.name)];
+  result.sheet.rows.forEach((_, r) => {
+    if (result.rowStatus[r] !== 'error') records.push(cols.map((c) => result.values[r][c.index] ?? ''));
+  });
+  await writeFile(path, stringify(records));
+  return records.length - 1;
+}

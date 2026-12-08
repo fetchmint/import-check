@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Describe, OrgClient, PicklistValues, SfRecord } from '../../src/lib/org.js';
+import type { Describe, OrgClient, PicklistValues, SfRecord } from '../../src/core/org.js';
 
 export const FIXTURES = join(import.meta.dirname, '..', 'fixtures', 'org');
 
@@ -27,7 +27,7 @@ export function fixtureOrg(records: Record<string, SfRecord[]> = json(join(FIXTU
       });
       return (records[m[1]] ?? []).filter((r) =>
         conditions.some(({ field, values }) => {
-          const v = String(r[field] ?? '');
+          const v = typeof r[field] === 'string' ? r[field] : '';
           return values.has(field === 'Id' ? v.slice(0, 15) : v.toLowerCase());
         })
       );

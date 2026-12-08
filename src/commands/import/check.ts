@@ -2,12 +2,12 @@ import { basename, extname, join, dirname } from 'node:path';
 import { SfCommand, Flags } from '@salesforce/sf-plugins-core';
 import { StateAggregator, type Org } from '@salesforce/core';
 import ansis from 'ansis';
-import { checkSheet, type Result } from '../../lib/check.js';
-import { readMappingFile, type Operation } from '../../lib/mapping.js';
-import { title, type Lang } from '../../lib/messages.js';
-import { connectionOrg } from '../../lib/org.js';
-import { stats, writeChecked, writeClean, type Stats } from '../../lib/output.js';
-import { readSheet } from '../../lib/read.js';
+import { checkSheet, type Result } from '../../core/check.js';
+import { readMappingFile, type Operation } from '../../core/mapping.js';
+import { title, type Lang } from '../../core/messages.js';
+import { connectionOrg } from '../../core/org.js';
+import { stats, writeChecked, writeClean, type Stats } from '../../core/output.js';
+import { readSheet } from '../../core/read.js';
 
 export type CheckResult = Stats & { file: string; sobject: string; operation: Operation; checkedFile: string; cleanFile: string; cleanRows: number };
 

@@ -90,7 +90,7 @@ export default class ImportCheck extends SfCommand<CheckResult> {
     if (s.problems.length) {
       this.log('');
       this.log(ansis.bold('Top problems'));
-      const mark = { error: ansis.red('✖'), warning: ansis.yellow('!'), fixed: ansis.cyan('✔') };
+      const mark = { error: ansis.red('●'), warning: ansis.yellow('●'), fixed: ansis.cyan('●') };
       for (const p of s.problems.slice(0, 5)) this.log(`  ${mark[p.severity]} ${String(p.count).padStart(4)}  ${title(p.check, lang)}`);
     }
     this.log('');

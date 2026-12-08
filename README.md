@@ -4,6 +4,8 @@
 
 A client sends an export, the consultant loads it, and hundreds of rows fail with `INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST`. Error CSV back to the client, fix, reload, repeat: three or four rounds of half a day each. `sf import check` finds those problems in seconds, in one round.
 
+![sf import check running on the demo file](media/demo.gif)
+
 It writes two files next to the input:
 
 - **`klanten.checked.xlsx`:** every problem cell coloured (red for errors, amber for warnings), with a comment in plain English, Dutch or French. Safe fixes are marked in blue, with the corrected value in the comment, and already applied in the clean CSV. Includes a Summary tab and a Fields tab listing the allowed values.
@@ -24,7 +26,7 @@ It writes two files next to the input:
 Needs Node 22+ and the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli).
 
 ```sh
-cd sf-import-check   # a clone of this repo
+git clone https://github.com/fetchmint/sf-import-check.git && cd sf-import-check
 npm ci && npm run build
 sf plugins link .
 ```
@@ -71,8 +73,14 @@ Everything runs locally. The tool reads metadata (describe, picklist values) and
 
 ## Try it
 
-[`demo/`](demo) holds a messy export from a fictional Belgian company: 300 accounts and 500 contacts with a known set of planted problems. It also has the metadata and seed script to set up a Developer Edition org. See [`demo/EXPECTED.md`](demo/EXPECTED.md); a test asserts the tool finds exactly those problems.
+[`demo/`](demo) holds a messy export from a fictional Belgian company: 300 accounts and 500 contacts with a known set of planted problems. It also has the metadata and seed script to set up a Developer Edition org. See [`demo/EXPECTED.md`](demo/EXPECTED.md); a test asserts the tool finds exactly those problems. Verified against a live Developer Edition org on 2026-12-08: both files gave exactly the expected problems, and the clean CSV loaded with `sf data import bulk`, apart from the 5 rows flagged "already exists".
+
+## Support
+
+Best-effort via [GitHub issues](https://github.com/fetchmint/sf-import-check/issues), no guarantees or response times. Need help with a Salesforce data migration? [Fetchmint](https://github.com/fetchmint) does Salesforce consulting.
 
 ## License
 
 MIT
+
+Salesforce is a trademark of Salesforce, Inc. This project is not affiliated with or endorsed by Salesforce.

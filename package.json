@@ -50,5 +50,8 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   },
-  "private": true
+  "private": true,
+  "repository": "github:fetchmint/sf-import-check",
+  "homepage": "https://github.com/fetchmint/sf-import-check",
+  "bugs": "https://github.com/fetchmint/sf-import-check/issues"
 }

@@ -9,3 +9,5 @@ coverage
 # outputs written next to the demo files
 *.checked.xlsx
 *.clean.csv
+.sf/
+.sfdx/

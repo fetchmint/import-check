@@ -1,6 +1,6 @@
-# sf-import-check
+# Fetchmint Import Check
 
-**Know before you load.** An `sf` CLI plugin that checks an Excel or CSV file against a Salesforce org *before* you import it, and gives back an annotated Excel file the client can fix themselves.
+**Know before you load.** A plugin for the Salesforce CLI that checks Excel and CSV files against a Salesforce org *before* you import them, and gives back an annotated Excel file the client can fix themselves.
 
 A client sends an export, the consultant loads it, and hundreds of rows fail with `INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST`. Error CSV back to the client, fix, reload, repeat: three or four rounds of half a day each. `sf import check` finds those problems in seconds, in one round.
 
@@ -23,13 +23,21 @@ It writes two files next to the input:
 
 ## Install
 
-Needs Node 22+ and the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli).
+Needs Node 22+ and the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli). Once published:
 
 ```sh
-git clone https://github.com/fetchmint/sf-import-check.git && cd sf-import-check
+sf plugins install @fetchmint/import-check
+```
+
+From source:
+
+```sh
+git clone https://github.com/fetchmint/import-check.git && cd import-check
 npm ci && npm run build
 sf plugins link .
 ```
+
+The plugin adds one topic to the Salesforce CLI: `sf import check` and `sf import mapping`.
 
 ## Use
 
@@ -77,7 +85,7 @@ Everything runs locally. The tool reads metadata (describe, picklist values) and
 
 ## Support
 
-Best-effort via [GitHub issues](https://github.com/fetchmint/sf-import-check/issues), no guarantees or response times. Need help with a Salesforce data migration? [Fetchmint](https://github.com/fetchmint) does Salesforce consulting.
+Best-effort via [GitHub issues](https://github.com/fetchmint/import-check/issues), no guarantees or response times. Need help with a Salesforce data migration? [Fetchmint](https://github.com/fetchmint) does Salesforce consulting.
 
 ## License
 

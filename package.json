@@ -1,8 +1,8 @@
 {
-  "name": "sf-import-check",
-  "description": "Check an Excel or CSV file against a Salesforce org before you import it.",
+  "name": "@fetchmint/import-check",
+  "description": "Fetchmint Import Check: a plugin for the Salesforce CLI that checks Excel and CSV files against a Salesforce org before you import them.",
   "version": "0.1.0",
-  "author": "Kristof Schockaert",
+  "author": "Fetchmint (Kristof Schockaert)",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -51,7 +51,7 @@
     "typescript": "^6.0.3"
   },
   "private": true,
-  "repository": "github:fetchmint/sf-import-check",
-  "homepage": "https://github.com/fetchmint/sf-import-check",
-  "bugs": "https://github.com/fetchmint/sf-import-check/issues"
+  "repository": "github:fetchmint/import-check",
+  "homepage": "https://github.com/fetchmint/import-check",
+  "bugs": "https://github.com/fetchmint/import-check/issues"
 }

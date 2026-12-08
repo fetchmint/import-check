@@ -5,7 +5,7 @@ import { expect } from 'chai';
 import ExcelJS from 'exceljs';
 import { decode, detectDelimiter, readSheet } from '../../src/core/read.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'sfic-read-'));
+const dir = mkdtempSync(join(tmpdir(), 'import-check-read-'));
 
 describe('read', () => {
   it('detects the delimiter', () => {

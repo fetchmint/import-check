@@ -33,7 +33,7 @@ try {
         FirstName: u.FirstName,
         LastName: u.LastName,
         Email: u.Email,
-        Username: `${local}.${token}@sfic-demo.example`,
+        Username: `${local}.${token}@import-check-demo.example`,
         Alias: (u.FirstName[0] + u.LastName.replace(/\W/g, '')).slice(0, 8).toLowerCase(),
         CommunityNickname: `${local}.${token}`,
         ProfileId: profile.Id,

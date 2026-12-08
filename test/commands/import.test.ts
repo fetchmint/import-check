@@ -32,7 +32,7 @@ describe('sf import check / mapping', () => {
       if (soql) return { records: await org.query(soql[1]), done: true, totalSize: 0 } as never;
       throw new Error(`Unexpected request ${url}`);
     };
-    dir = mkdtempSync(join(tmpdir(), 'sfic-cmd-'));
+    dir = mkdtempSync(join(tmpdir(), 'import-check-cmd-'));
     copyFileSync(join(DEMO, 'klanten.xlsx'), join(dir, 'klanten.xlsx'));
     process.exitCode = undefined;
   });

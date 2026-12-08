@@ -47,7 +47,7 @@ export type ReportInfo = { file: string; org: string; now: Date };
 /** The annotated workbook: Data (original layout + Status + Issues, coloured cells with comments), Summary, Fields. */
 export async function writeChecked(result: Result, path: string, lang: Lang, info: ReportInfo): Promise<void> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'sf-import-check';
+  wb.creator = 'Fetchmint Import Check';
   wb.created = info.now;
   wb.modified = info.now;
   const { sheet, columns, issues } = result;
@@ -101,7 +101,7 @@ export async function writeChecked(result: Result, path: string, lang: Lang, inf
 function writeSummary(ws: ExcelJS.Worksheet, result: Result, lang: Lang, info: ReportInfo): void {
   const s = stats(result);
   ws.columns = [{ width: 34 }, { width: 16 }, { width: 10 }];
-  ws.addRow(['sf-import-check']).font = { bold: true, size: 14 };
+  ws.addRow(['Fetchmint Import Check']).font = { bold: true, size: 14 };
   const pad = (n: number): string => String(n).padStart(2, '0');
   const when = `${info.now.getFullYear()}-${pad(info.now.getMonth() + 1)}-${pad(info.now.getDate())} ${pad(info.now.getHours())}:${pad(info.now.getMinutes())}`;
   for (const [k, v] of [

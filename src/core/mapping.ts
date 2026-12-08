@@ -189,7 +189,7 @@ export function mappingYaml(
 ): string {
   const q = (s: string): string => stringify(s).trim();
   const lines = [
-    `# sf-import-check mapping for ${fileName} -> ${sobject}`,
+    `# Fetchmint Import Check mapping for ${fileName} -> ${sobject}`,
     '# Use it with: sf import check --mapping <this file> ...',
     '# columns: file column -> field API name. Use Relationship.Field to match a lookup on an external ID',
     '#   (for example Parent.Customer_Number__c). Use ~ to ignore a column.',

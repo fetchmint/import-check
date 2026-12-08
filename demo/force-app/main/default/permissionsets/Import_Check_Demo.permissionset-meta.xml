@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Access to the Account fields and record types used by the sf-import-check demo.</description>
+    <description>Access to the Account fields and record types used by the Fetchmint Import Check demo.</description>
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Customer_Number__c</field>

@@ -10,7 +10,7 @@ import { stats, writeChecked, writeClean } from '../../src/core/output.js';
 import { toSheet } from '../../src/core/read.js';
 import { fixtureOrg } from '../helpers/fixture-org.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'sfic-out-'));
+const dir = mkdtempSync(join(tmpdir(), 'import-check-out-'));
 const GOLDEN = join(import.meta.dirname, '..', 'fixtures', 'golden', 'checked.nl.json');
 
 const grid = [

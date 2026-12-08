@@ -4,8 +4,6 @@
 
 A client sends an export, the consultant loads it, and hundreds of rows fail with `INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST`. Error CSV back to the client, fix, reload, repeat: three or four rounds of half a day each. `sf import check` finds those problems in seconds, in one round.
 
-![sf import check running on the demo file](media/demo.gif)
-
 It writes two files next to the input:
 
 - **`klanten.checked.xlsx`:** every problem cell coloured (red for errors, amber for warnings), with a comment in plain English, Dutch or French. Safe fixes are already applied and marked in blue, with the original value in the comment. Includes a Summary tab and a Fields tab listing the allowed values.

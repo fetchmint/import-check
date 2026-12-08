@@ -90,7 +90,7 @@ export async function writeChecked(result: Result, path: string, lang: Lang, inf
   data.getColumn(1).width = 14;
   data.getColumn(2).width = 48;
   sheet.headers.forEach((h, i) => {
-    const longest = Math.max(h.length, ...sheet.rows.slice(0, 200).map((r) => String(r.cells[i] ?? '').length));
+    const longest = Math.max(h.length, ...sheet.rows.slice(0, 200).map((r) => (r.cells[i] instanceof Date ? 10 : String(r.cells[i] ?? '').length)));
     data.getColumn(i + 1 + OFFSET).width = Math.min(40, Math.max(10, longest + 2));
   });
 

@@ -1,0 +1,619 @@
+[
+  {
+    "sheet": "Gegevens",
+    "rows": [
+      {
+        "cell": "A1",
+        "value": "Status"
+      },
+      {
+        "cell": "B1",
+        "value": "Problemen"
+      },
+      {
+        "cell": "C1",
+        "value": "Naam"
+      },
+      {
+        "cell": "D1",
+        "value": "Recordtype"
+      },
+      {
+        "cell": "E1",
+        "value": "Segment"
+      },
+      {
+        "cell": "F1",
+        "value": "Regio"
+      },
+      {
+        "cell": "G1",
+        "value": "Provincie"
+      },
+      {
+        "cell": "H1",
+        "value": "Land"
+      },
+      {
+        "cell": "I1",
+        "value": "Moederbedrijf"
+      },
+      {
+        "cell": "J1",
+        "value": "Klant sinds"
+      },
+      {
+        "cell": "K1",
+        "value": "Webiste",
+        "fill": "FFFFEB9C",
+        "note": "Geen veld komt overeen met kolom \"Webiste\", dus ze wordt genegeerd. Bedoel je Website (Website)?"
+      },
+      {
+        "cell": "A2",
+        "value": "OK",
+        "fill": "FFC6EFCE"
+      },
+      {
+        "cell": "B2",
+        "value": ""
+      },
+      {
+        "cell": "C2",
+        "value": "Bakkerij Goossens"
+      },
+      {
+        "cell": "D2",
+        "value": "Klant"
+      },
+      {
+        "cell": "E2",
+        "value": "Horeca"
+      },
+      {
+        "cell": "F2",
+        "value": "Vlaanderen"
+      },
+      {
+        "cell": "G2",
+        "value": "Antwerpen"
+      },
+      {
+        "cell": "H2",
+        "value": "Belgium"
+      },
+      {
+        "cell": "J2",
+        "value": "2021-05-01"
+      },
+      {
+        "cell": "K2",
+        "value": "goossens.be"
+      },
+      {
+        "cell": "A3",
+        "value": "Fout",
+        "fill": "FFFFC7CE"
+      },
+      {
+        "cell": "B3",
+        "value": "Segment: Keuzelijstwaarde verbeterd; Land: Land verbeterd; Klant sinds: Datum omgezet; Provincie: Ongeldige combinatie; Moederbedrijf: Naam niet uniek"
+      },
+      {
+        "cell": "C3",
+        "value": "Brouwerij Smets"
+      },
+      {
+        "cell": "D3",
+        "value": "Klant"
+      },
+      {
+        "cell": "E3",
+        "value": "horeca",
+        "fill": "FFDDEBF7",
+        "note": "\"horeca\" gewijzigd in \"Horeca\"."
+      },
+      {
+        "cell": "F3",
+        "value": "Wallonië"
+      },
+      {
+        "cell": "G3",
+        "value": "Antwerpen",
+        "fill": "FFFFC7CE",
+        "note": "\"Antwerpen\" is niet toegelaten als Regio \"Wallonië\" is. Toegelaten: Henegouwen, Luik, Luxemburg, Namen, Waals-Brabant."
+      },
+      {
+        "cell": "H3",
+        "value": "België",
+        "fill": "FFDDEBF7",
+        "note": "\"België\" gewijzigd in \"Belgium\"."
+      },
+      {
+        "cell": "I3",
+        "value": "Bakkerij Janssens",
+        "fill": "FFFFC7CE",
+        "note": "3 records van Account heten \"Bakkerij Janssens\". Gebruik de ID:\n- Bakkerij Janssens, Gent (0015g00000Ab1CfAAJ)\n- Bakkerij Janssens, Hasselt (0015g00000Ab1CgAAJ)\n- Bakkerij Janssens, Brugge (0015g00000Ab1ChAAJ)"
+      },
+      {
+        "cell": "J3",
+        "value": "15/03/2019",
+        "fill": "FFDDEBF7",
+        "note": "\"15/03/2019\" gelezen als 2019-03-15 (dag/maand/jaar)."
+      },
+      {
+        "cell": "A4",
+        "value": "Fout",
+        "fill": "FFFFC7CE"
+      },
+      {
+        "cell": "B4",
+        "value": "Land: Land verbeterd; Klant sinds: Onmogelijke datum"
+      },
+      {
+        "cell": "C4",
+        "value": "Garage Lemmens"
+      },
+      {
+        "cell": "D4",
+        "value": "Leverancier"
+      },
+      {
+        "cell": "E4",
+        "value": "Logistiek"
+      },
+      {
+        "cell": "F4",
+        "value": "Brussel"
+      },
+      {
+        "cell": "G4",
+        "value": "Brussel"
+      },
+      {
+        "cell": "H4",
+        "value": "BE",
+        "fill": "FFDDEBF7",
+        "note": "\"BE\" gewijzigd in \"Belgium\"."
+      },
+      {
+        "cell": "J4",
+        "value": "31/02/2024",
+        "fill": "FFFFC7CE",
+        "note": "31/02/2024 bestaat niet."
+      }
+    ]
+  },
+  {
+    "sheet": "Samenvatting",
+    "rows": [
+      {
+        "cell": "A1",
+        "value": "sf-import-check"
+      },
+      {
+        "cell": "A2",
+        "value": "Bestand"
+      },
+      {
+        "cell": "B2",
+        "value": "klanten.xlsx"
+      },
+      {
+        "cell": "A3",
+        "value": "Object"
+      },
+      {
+        "cell": "B3",
+        "value": "Account (Account)"
+      },
+      {
+        "cell": "A4",
+        "value": "Bewerking"
+      },
+      {
+        "cell": "B4",
+        "value": "insert"
+      },
+      {
+        "cell": "A5",
+        "value": "Org"
+      },
+      {
+        "cell": "B5",
+        "value": "demo"
+      },
+      {
+        "cell": "A6",
+        "value": "Gecontroleerd op"
+      },
+      {
+        "cell": "B6",
+        "value": "2026-12-08 09:30"
+      },
+      {
+        "cell": "A8",
+        "value": "Gecontroleerde rijen"
+      },
+      {
+        "cell": "B8",
+        "value": 3
+      },
+      {
+        "cell": "A9",
+        "value": "Rijen OK"
+      },
+      {
+        "cell": "B9",
+        "value": 1,
+        "fill": "FFC6EFCE"
+      },
+      {
+        "cell": "A10",
+        "value": "Rijen met waarschuwingen"
+      },
+      {
+        "cell": "B10",
+        "value": 0,
+        "fill": "FFFFEB9C"
+      },
+      {
+        "cell": "A11",
+        "value": "Rijen met fouten"
+      },
+      {
+        "cell": "B11",
+        "value": 2,
+        "fill": "FFFFC7CE"
+      },
+      {
+        "cell": "A12",
+        "value": "Verbeterde cellen"
+      },
+      {
+        "cell": "B12",
+        "value": 4,
+        "fill": "FFDDEBF7"
+      },
+      {
+        "cell": "A13",
+        "value": "Lege rijen overgeslagen"
+      },
+      {
+        "cell": "B13",
+        "value": 0
+      },
+      {
+        "cell": "A15",
+        "value": "Problemen"
+      },
+      {
+        "cell": "A16",
+        "value": "Controle"
+      },
+      {
+        "cell": "B16",
+        "value": "Ernst"
+      },
+      {
+        "cell": "C16",
+        "value": "Aantal"
+      },
+      {
+        "cell": "A17",
+        "value": "Ongeldige combinatie"
+      },
+      {
+        "cell": "B17",
+        "value": "Fout",
+        "fill": "FFFFC7CE"
+      },
+      {
+        "cell": "C17",
+        "value": 1
+      },
+      {
+        "cell": "A18",
+        "value": "Onmogelijke datum"
+      },
+      {
+        "cell": "B18",
+        "value": "Fout",
+        "fill": "FFFFC7CE"
+      },
+      {
+        "cell": "C18",
+        "value": 1
+      },
+      {
+        "cell": "A19",
+        "value": "Naam niet uniek"
+      },
+      {
+        "cell": "B19",
+        "value": "Fout",
+        "fill": "FFFFC7CE"
+      },
+      {
+        "cell": "C19",
+        "value": 1
+      },
+      {
+        "cell": "A20",
+        "value": "Onbekende kolom"
+      },
+      {
+        "cell": "B20",
+        "value": "Waarschuwing",
+        "fill": "FFFFEB9C"
+      },
+      {
+        "cell": "C20",
+        "value": 1
+      },
+      {
+        "cell": "A21",
+        "value": "Land verbeterd"
+      },
+      {
+        "cell": "B21",
+        "value": "Verbeterd",
+        "fill": "FFDDEBF7"
+      },
+      {
+        "cell": "C21",
+        "value": 2
+      },
+      {
+        "cell": "A22",
+        "value": "Keuzelijstwaarde verbeterd"
+      },
+      {
+        "cell": "B22",
+        "value": "Verbeterd",
+        "fill": "FFDDEBF7"
+      },
+      {
+        "cell": "C22",
+        "value": 1
+      },
+      {
+        "cell": "A23",
+        "value": "Datum omgezet"
+      },
+      {
+        "cell": "B23",
+        "value": "Verbeterd",
+        "fill": "FFDDEBF7"
+      },
+      {
+        "cell": "C23",
+        "value": 1
+      },
+      {
+        "cell": "A25",
+        "value": "Niet gecontroleerd: validatieregels, flows en triggers. Die lopen pas bij het opslaan."
+      }
+    ]
+  },
+  {
+    "sheet": "Velden",
+    "rows": [
+      {
+        "cell": "A1",
+        "value": "Kolom"
+      },
+      {
+        "cell": "B1",
+        "value": "Veld"
+      },
+      {
+        "cell": "C1",
+        "value": "Label"
+      },
+      {
+        "cell": "D1",
+        "value": "Type"
+      },
+      {
+        "cell": "E1",
+        "value": "Verplicht"
+      },
+      {
+        "cell": "F1",
+        "value": "Toegelaten waarden"
+      },
+      {
+        "cell": "A2",
+        "value": "Naam"
+      },
+      {
+        "cell": "B2",
+        "value": "Name"
+      },
+      {
+        "cell": "C2",
+        "value": "Account Name"
+      },
+      {
+        "cell": "D2",
+        "value": "string(255)"
+      },
+      {
+        "cell": "E2",
+        "value": "ja"
+      },
+      {
+        "cell": "F2",
+        "value": ""
+      },
+      {
+        "cell": "A3",
+        "value": "Recordtype"
+      },
+      {
+        "cell": "B3",
+        "value": "RecordTypeId"
+      },
+      {
+        "cell": "C3",
+        "value": "Record Type ID"
+      },
+      {
+        "cell": "D3",
+        "value": "Lookup(RecordType)"
+      },
+      {
+        "cell": "E3",
+        "value": ""
+      },
+      {
+        "cell": "F3",
+        "value": "Klant, Leverancier"
+      },
+      {
+        "cell": "A4",
+        "value": "Segment"
+      },
+      {
+        "cell": "B4",
+        "value": "Segment__c"
+      },
+      {
+        "cell": "C4",
+        "value": "Segment"
+      },
+      {
+        "cell": "D4",
+        "value": "picklist"
+      },
+      {
+        "cell": "E4",
+        "value": ""
+      },
+      {
+        "cell": "F4",
+        "value": "Retail, Horeca, KMO, Overheid, Grondstoffen, Logistiek"
+      },
+      {
+        "cell": "A5",
+        "value": "Regio"
+      },
+      {
+        "cell": "B5",
+        "value": "Region__c"
+      },
+      {
+        "cell": "C5",
+        "value": "Regio"
+      },
+      {
+        "cell": "D5",
+        "value": "picklist"
+      },
+      {
+        "cell": "E5",
+        "value": ""
+      },
+      {
+        "cell": "F5",
+        "value": "Vlaanderen, Wallonië, Brussel"
+      },
+      {
+        "cell": "A6",
+        "value": "Provincie"
+      },
+      {
+        "cell": "B6",
+        "value": "Province__c"
+      },
+      {
+        "cell": "C6",
+        "value": "Provincie"
+      },
+      {
+        "cell": "D6",
+        "value": "picklist"
+      },
+      {
+        "cell": "E6",
+        "value": ""
+      },
+      {
+        "cell": "F6",
+        "value": "Antwerpen, Limburg, Oost-Vlaanderen, Vlaams-Brabant, West-Vlaanderen, Henegouwen, Luik, Luxemburg, Namen, Waals-Brabant, Brussel"
+      },
+      {
+        "cell": "A7",
+        "value": "Land"
+      },
+      {
+        "cell": "B7",
+        "value": "BillingCountry"
+      },
+      {
+        "cell": "C7",
+        "value": "Billing Country"
+      },
+      {
+        "cell": "D7",
+        "value": "string(80)"
+      },
+      {
+        "cell": "E7",
+        "value": ""
+      },
+      {
+        "cell": "F7",
+        "value": "Austria, Belgium, Denmark, France, Germany, Ireland, Italy, Luxembourg, Netherlands, Poland, Portugal, Spain, Switzerland, United Kingdom, United States"
+      },
+      {
+        "cell": "A8",
+        "value": "Moederbedrijf"
+      },
+      {
+        "cell": "B8",
+        "value": "ParentId"
+      },
+      {
+        "cell": "C8",
+        "value": "Parent Account ID"
+      },
+      {
+        "cell": "D8",
+        "value": "Lookup(Account)"
+      },
+      {
+        "cell": "E8",
+        "value": ""
+      },
+      {
+        "cell": "F8",
+        "value": ""
+      },
+      {
+        "cell": "A9",
+        "value": "Klant sinds"
+      },
+      {
+        "cell": "B9",
+        "value": "Customer_Since__c"
+      },
+      {
+        "cell": "C9",
+        "value": "Klant sinds"
+      },
+      {
+        "cell": "D9",
+        "value": "date"
+      },
+      {
+        "cell": "E9",
+        "value": ""
+      },
+      {
+        "cell": "F9",
+        "value": ""
+      }
+    ]
+  }
+]

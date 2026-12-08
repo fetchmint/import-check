@@ -15,7 +15,13 @@ async function queryIn(org: OrgClient, select: string, from: string, fields: str
   for (let i = 0; i < values.length; i += CHUNK) {
     const list = values.slice(i, i + CHUNK).map(soqlString).join(', ');
     const where = fields.map((f) => `${f} IN (${list})`).join(' OR ');
-    out.push(...(await org.query(`SELECT ${select} FROM ${from} WHERE ${where}`)));
+    try {
+      out.push(...(await org.query(`SELECT ${select} FROM ${from} WHERE ${where}`)));
+    } catch (e) {
+      // Salesforce errors quote the query, which holds file values: don't pass them on (not even as cause).
+      // eslint-disable-next-line preserve-caught-error
+      throw new Error(`Salesforce rejected the lookup query on ${from} by ${fields.join('/')} (${(e as Error).name}).`);
+    }
   }
   return out;
 }
@@ -43,7 +49,8 @@ async function fetchMatches(org: OrgClient, t: Target, col: Column, distinct: st
   if (ids.length) m.byId = new Map((await queryIn(org, 'Id', name, ['Id'], ids)).map((rec) => [id15(rec.Id), rec]));
   if (!keys.length) return m;
   if (col.matchBy) {
-    m.byKey = groupBy(await queryIn(org, `Id, ${col.matchBy}`, name, [col.matchBy], keys), col.matchBy);
+    const select = t.isUser ? `Id, IsActive, ${col.matchBy}` : `Id, ${col.matchBy}`;
+    m.byKey = groupBy(await queryIn(org, select, name, [col.matchBy], keys), col.matchBy);
   } else if (t.isUser) {
     const users = await queryIn(org, 'Id, Username, Email, Name, IsActive', 'User', ['Username', 'Email'], keys);
     m.byKey = groupBy(users, 'Username');
@@ -92,8 +99,11 @@ export async function resolveLookups(ctx: Ctx, org: OrgClient, log: (msg: string
     const field = col.field!;
     const isUser = field.referenceTo[0] === 'User' || field.name === 'OwnerId';
     const describe = await org.describe(isUser ? 'User' : field.referenceTo[0]);
-    if (col.matchBy && !describe.fields.some((f) => f.name.toLowerCase() === col.matchBy!.toLowerCase())) {
-      throw new FileError(`Column "${col.header}": ${col.matchBy} is not a field of ${describe.name}.`);
+    if (col.matchBy) {
+      // Use the field name as Salesforce spells it: query results are keyed by it.
+      const matchField = describe.fields.find((f) => f.name.toLowerCase() === col.matchBy!.toLowerCase());
+      if (!matchField) throw new FileError(`Column "${col.header}": ${col.matchBy} is not a field of ${describe.name}.`);
+      col.matchBy = matchField.name;
     }
     const t: Target = {
       describe,
@@ -126,7 +136,8 @@ export async function checkDuplicates(
 ): Promise<boolean[]> {
   const { describe, columns, sheet, values, add } = ctx;
   const exists = sheet.rows.map(() => false);
-  const keyText = (r: number, col: Column): string => (values[r][col.index] ?? '').toLowerCase();
+  // 15-character IDs are case-sensitive; everything else compares case-insensitively.
+  const keyText = (r: number, col: Column): string => (col.field?.type === 'id' ? values[r][col.index] ?? '' : (values[r][col.index] ?? '').toLowerCase());
 
   const fileKeys = columns.filter((c) => c.status === 'mapped' && (c === matchCol || c.field?.type === 'email'));
   for (const col of fileKeys) {

@@ -418,7 +418,6 @@ export const LABELS = {
   required: { en: 'Required', nl: 'Verplicht', fr: 'Obligatoire' },
   allowed: { en: 'Allowed values', nl: 'Toegelaten waarden', fr: 'Valeurs autorisées' },
   yes: { en: 'yes', nl: 'ja', fr: 'oui' },
-  original: { en: 'Original value', nl: 'Oorspronkelijke waarde', fr: 'Valeur d’origine' },
   notChecked: {
     en: 'Not checked: validation rules, flows and triggers. They only run when records are saved.',
     nl: 'Niet gecontroleerd: validatieregels, flows en triggers. Die lopen pas bij het opslaan.',

@@ -33,6 +33,7 @@ describe('values', () => {
       expect(parseNumber('12.5')).to.deep.equal({ canonical: '12.5', converted: false });
       expect(parseNumber(42)).to.deep.equal({ canonical: '42', converted: false });
       expect(parseNumber('twaalf')).to.equal(undefined);
+      expect(parseNumber(0.1 + 0.2)).to.deep.equal({ canonical: '0.3', converted: false });
     });
 
     it('marks decimal-comma conversions as fixed', () => {
@@ -79,6 +80,10 @@ describe('values', () => {
       expect(convert('2024-13-01', date).finding?.check).to.equal('type.dateImpossible');
       expect(convert('29/02/2024', date).value).to.equal('2024-02-29');
       expect(convert('morgen', date).finding?.check).to.equal('type.date');
+    });
+    it('reads two-digit years as the most recent past century', () => {
+      expect(convert('12/05/67', date).value).to.equal('1967-05-12');
+      expect(convert('12/05/24', date).value).to.equal('2024-05-12');
     });
     it('reads datetimes', () => {
       expect(convert('2025-04-03T10:00:00Z', field('datetime'))).to.deep.equal({ value: '2025-04-03T10:00:00Z', finding: undefined });

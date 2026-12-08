@@ -54,7 +54,7 @@ function xlsxValue(cell: ExcelJS.Cell): Cell {
   }
   if (typeof v === 'string') return v;
   if ('richText' in v) return v.richText.map((t) => t.text).join('');
-  if ('result' in v) return v.result === undefined || typeof v.result === 'object' ? null : v.result;
+  if ('result' in v) return v.result instanceof Date || (v.result !== undefined && typeof v.result !== 'object') ? v.result : null;
   if ('text' in v) return typeof v.text === 'string' ? v.text : null;
   if ('error' in v) return v.error;
   return null;
@@ -63,8 +63,8 @@ function xlsxValue(cell: ExcelJS.Cell): Cell {
 /** Decode UTF-8 (with or without BOM), falling back to Windows-1252, then parse with the detected delimiter. */
 export function parseCsv(buf: Buffer): Cell[][] {
   const text = decode(buf);
-  const firstLine = text.split(/\r?\n/).find((l) => l.trim()) ?? '';
-  const delimiter = detectDelimiter(firstLine);
+  // Look at the first lines together, so a title row like "Export, december" doesn't decide.
+  const delimiter = detectDelimiter(text.split(/\r?\n/).slice(0, 10).join('\n'));
   // eslint-disable-next-line camelcase -- csv-parse option names
   const records: string[][] = parse(text, { delimiter, relax_column_count: true, relax_quotes: true });
   return records.map((r) => r.map((c) => (c.trim() === '' ? null : c)));
@@ -79,8 +79,8 @@ export function decode(buf: Buffer): string {
   }
 }
 
-export function detectDelimiter(line: string): string {
-  const unquoted = line.replace(/"[^"]*"/g, '');
+export function detectDelimiter(lines: string): string {
+  const unquoted = lines.replace(/"[^"]*"/g, '');
   const counts = [';', ',', '\t'].map((d) => [d, unquoted.split(d).length - 1] as const);
   counts.sort((a, b) => b[1] - a[1]);
   return counts[0][1] > 0 ? counts[0][0] : ',';

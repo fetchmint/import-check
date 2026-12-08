@@ -26,7 +26,8 @@ const validDate = (y: number, m: number, d: number): boolean =>
  * Returns a canonical decimal string, and whether the text had to be reinterpreted.
  */
 export function parseNumber(raw: Cell): { canonical: string; converted: boolean } | undefined {
-  if (typeof raw === 'number') return Number.isFinite(raw) ? { canonical: String(raw), converted: false } : undefined;
+  // toPrecision(15) drops binary noise like 1234.5600000000001 from Excel cells.
+  if (typeof raw === 'number') return Number.isFinite(raw) ? { canonical: String(+raw.toPrecision(15)), converted: false } : undefined;
   if (typeof raw !== 'string') return undefined;
   const s = raw.replace(/[\s\u00a0\u202f€$£]/g, '').replace(/^\+/, '');
   // Belgian first: "845.000" is a thousands separator, not 845 with three decimals. Marked as a fix, so it's visible.
@@ -77,7 +78,9 @@ function convertDate(raw: Cell): Converted {
   const be = DATE_RE.exec(text);
   if (!be) return bad('type.date', { value: text });
   const [d, m] = [Number(be[1]), Number(be[2])];
-  const y = be[3].length === 2 ? 2000 + Number(be[3]) : Number(be[3]);
+  // Two-digit years: up to this year means 20xx, later means 19xx (birthdates like 12/05/67).
+  const yy = Number(be[3]);
+  const y = be[3].length === 4 ? yy : yy <= new Date().getFullYear() % 100 ? 2000 + yy : 1900 + yy;
   if (!validDate(y, m, d)) return bad('type.dateImpossible', { value: text });
   const out = isoDate(y, m, d);
   return ok(out, { check: 'fix.date', params: { from: text, to: out } });

@@ -146,7 +146,7 @@ export function mapColumns(
 
   return headers.map((header, index): Column => {
     let target: { field?: Field; matchBy?: string };
-    if (header in fileColumns) {
+    if (Object.hasOwn(fileColumns, header)) {
       const t = fileColumns[header];
       if (t === null || t === '') return { index, header, status: 'ignored' };
       target = resolveTarget(t, describe);
@@ -195,7 +195,11 @@ export function mappingYaml(
     '#   (for example Parent.Customer_Number__c). Use ~ to ignore a column.',
     'columns:',
   ];
+  const written = new Set<string>();
   for (const c of columns) {
+    // YAML keys must be unique; a repeated header can only be mapped once.
+    if (written.has(c.header)) continue;
+    written.add(c.header);
     let target = '~';
     let note = '';
     if (c.status === 'mapped' && c.field) target = c.matchBy ? `${c.field.relationshipName ?? c.field.name}.${c.matchBy}` : c.field.name;

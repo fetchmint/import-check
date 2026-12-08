@@ -5,8 +5,6 @@ tmp/
 .eslintcache
 .nyc_output
 coverage
-oclif.manifest.json
-*.tgz
 .DS_Store
 # outputs written next to the demo files
 *.checked.xlsx

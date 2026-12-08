@@ -12,6 +12,7 @@ describe('read', () => {
     expect(detectDelimiter('Naam;Gemeente;Omzet')).to.equal(';');
     expect(detectDelimiter('Name,City,"Revenue; total"')).to.equal(',');
     expect(detectDelimiter('Name')).to.equal(',');
+    expect(detectDelimiter('Export klanten, december 2024\nNaam;Gemeente;Omzet\nA;B;1')).to.equal(';');
   });
 
   it('decodes UTF-8 with BOM, UTF-8 and Windows-1252', () => {

@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import ExcelJS from 'exceljs';
 import { stringify } from 'csv-stringify/sync';
-import type { Issue, Result } from './check.js';
+import { countryCodeField, type Issue, type Result } from './check.js';
 import { label, message, title, type CheckId, type Lang, type Severity } from './messages.js';
 import type { Field } from './org.js';
 
@@ -41,7 +41,6 @@ export function stats(result: Result): Stats {
 const FILL: Record<Severity | 'ok', string> = { error: 'FFFFC7CE', warning: 'FFFFEB9C', fixed: 'FFDDEBF7', ok: 'FFC6EFCE' };
 const fill = (argb: string): ExcelJS.Fill => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
 const worst = (issues: Issue[]): Severity => issues.map((i) => i.severity).sort((a, b) => RANK[a] - RANK[b])[0];
-const STATUS = { ok: 'ok', warning: 'warning', error: 'error' } as const;
 
 export type ReportInfo = { file: string; org: string; now: Date };
 
@@ -77,7 +76,7 @@ export async function writeChecked(result: Result, path: string, lang: Lang, inf
     const status = result.rowStatus[r];
     const rowIssues = byRow.get(r) ?? [];
     const summary = [...new Set(rowIssues.map((i) => (i.col === undefined ? `${title(i.check, lang)}: ${i.params.field}` : `${sheet.headers[i.col]}: ${title(i.check, lang)}`)))];
-    const xr = data.addRow([label(STATUS[status], lang), summary.join('; '), ...row.cells]);
+    const xr = data.addRow([label(status, lang), summary.join('; '), ...row.cells]);
     xr.getCell(1).fill = fill(FILL[status]);
     row.cells.forEach((v, c) => {
       const cell = xr.getCell(c + 1 + OFFSET);
@@ -159,7 +158,8 @@ function writeFields(ws: ExcelJS.Worksheet, result: Result, lang: Lang): void {
 /** UTF-8, comma-separated, API-name headers, fixes applied, lookups as IDs, only rows without errors. */
 export async function writeClean(result: Result, path: string): Promise<number> {
   const cols = result.columns.filter((c) => c.status === 'mapped');
-  const records = [cols.map((c) => c.field!.name)];
+  // Countries are loaded as ISO codes into the ...CountryCode field (see checkCountry).
+  const records = [cols.map((c) => (countryCodeField(result.describe, c.field!) ? `${c.field!.name}Code` : c.field!.name))];
   result.sheet.rows.forEach((_, r) => {
     if (result.rowStatus[r] !== 'error') records.push(cols.map((c) => result.values[r][c.index] ?? ''));
   });

@@ -70,7 +70,7 @@ describe('checkSheet', () => {
     expect(ambiguous.params.candidates).to.include('Bakkerij Janssens, Hasselt (0015g00000Ab1CgAAJ)');
     expect(res.issues.find((i) => i.check === 'picklist.invalid')?.params.suggestion).to.equal('Horeca');
     // Fixed values and resolved IDs are what gets loaded.
-    expect(res.values[1].slice(0, 6)).to.deep.equal(['Case', '0125g000000Kq1AAAS', 'Horeca', 'Vlaanderen', 'Antwerpen', 'Belgium']);
+    expect(res.values[1].slice(0, 6)).to.deep.equal(['Case', '0125g000000Kq1AAAS', 'Horeca', 'Vlaanderen', 'Antwerpen', 'BE']);
     expect(res.values[5][6]).to.equal('0015g00000Ab1CdAAJ');
   });
 
@@ -141,6 +141,18 @@ describe('checkSheet', () => {
         expect((e as Error).message).to.match(/match|external ID|Update/);
       }
     }
+  });
+
+  it('handles the cases a fresh-eyes review caught', async () => {
+    const res = await run(
+      [
+        ['Name', 'Owner.Email', 'Parent.customer_number__c', 'Land'],
+        ['A', 'piet.declercq@example.com', 'K-0001', 'Belgium'],
+      ],
+      'Account'
+    ).promise;
+    expect(found(res)).to.deep.equal(['2:Owner.Email:owner.inactive']);
+    expect(res.values[0].slice(2)).to.deep.equal(['0015g00000Ab1CdAAJ', 'BE']);
   });
 
   it('applies the mapping file: columns, ignored columns and value maps first', async () => {

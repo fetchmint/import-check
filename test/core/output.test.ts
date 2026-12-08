@@ -54,8 +54,8 @@ describe('output', () => {
     const path = join(dir, 'klanten.clean.csv');
     expect(await writeClean(result, path)).to.equal(1);
     expect(readFileSync(path, 'utf8')).to.equal(
-      'Name,RecordTypeId,Segment__c,Region__c,Province__c,BillingCountry,ParentId,Customer_Since__c\n' +
-        'Bakkerij Goossens,0125g000000Kq1AAAS,Horeca,Vlaanderen,Antwerpen,Belgium,,2021-05-01\n'
+      'Name,RecordTypeId,Segment__c,Region__c,Province__c,BillingCountryCode,ParentId,Customer_Since__c\n' +
+        'Bakkerij Goossens,0125g000000Kq1AAAS,Horeca,Vlaanderen,Antwerpen,BE,,2021-05-01\n'
     );
     const s = stats(result);
     expect([s.rows, s.ok, s.warnings, s.errors, s.fixed]).to.deep.equal([3, 1, 0, 2, 4]);

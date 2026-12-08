@@ -6,7 +6,7 @@ A client sends an export, the consultant loads it, and hundreds of rows fail wit
 
 It writes two files next to the input:
 
-- **`klanten.checked.xlsx`:** every problem cell coloured (red for errors, amber for warnings), with a comment in plain English, Dutch or French. Safe fixes are already applied and marked in blue, with the original value in the comment. Includes a Summary tab and a Fields tab listing the allowed values.
+- **`klanten.checked.xlsx`:** every problem cell coloured (red for errors, amber for warnings), with a comment in plain English, Dutch or French. Safe fixes are marked in blue, with the corrected value in the comment, and already applied in the clean CSV. Includes a Summary tab and a Fields tab listing the allowed values.
 - **`klanten.clean.csv`:** only the rows without errors, with fixes applied and lookups resolved to IDs. Ready for Data Loader or `sf data import bulk`.
 
 ![The checked Excel file](media/checked.png)
@@ -24,7 +24,7 @@ It writes two files next to the input:
 Needs Node 22+ and the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli).
 
 ```sh
-git clone <this repo> sf-import-check && cd sf-import-check
+cd sf-import-check   # a clone of this repo
 npm ci && npm run build
 sf plugins link .
 ```
@@ -55,9 +55,9 @@ Other flags: `--sheet <name>` picks a worksheet, and `--json` prints machine-rea
 | **Types** | Numbers and currency (precision, decimal comma), percent, dates (`dd/mm/yyyy`, ISO, Excel serial numbers; catches 31/02), date-times, yes/no (`ja/nee/oui/non/x/1/0`…), email, URL, text length, multi-select format. |
 | **Picklists** | Active values only, per record type. Fixes case and spacing mismatches. Checks dependent picklist combinations. Unrestricted picklists get a warning, not an error. |
 | **Record types** | By DeveloperName or name; must be active and available. |
-| **Lookups** | By Salesforce ID (checksum and object checked), external ID (`Parent.Customer_Number__c` columns) or name (must be unique; ambiguous names list the candidates). Owners by username or email; inactive users are errors. One query per lookup field, never one per row. |
+| **Lookups** | By Salesforce ID (checksum and object checked), external ID (`Parent.Customer_Number__c` columns) or name (must be unique; ambiguous names list the candidates). Owners by username or email; inactive users are errors. Batched: one query per lookup field (per 200 values), never one per row. |
 | **Duplicates** | Within the file (match field, email fields) and against the org (match field, external IDs): "already exists, use upsert?". |
-| **Countries** | With State and Country Picklists on, `BE`, `België` and `Belgique` become `Belgium` (fixed and marked). |
+| **Countries** | With State and Country Picklists on, `BE`, `België`, `Belgique` and `Belgium` are all accepted and loaded as the code `BE` into `BillingCountryCode` (other spellings are fixed and marked). |
 
 ## What it doesn't check
 
@@ -67,7 +67,7 @@ Dates written with slashes are read as day/month/year. A number like `845.000` i
 
 ## Privacy
 
-Everything runs locally. The tool reads metadata (describe, picklist values) and queries only the lookup and match values it needs, in batches. Debug logging (`--dev-debug`) shows counts and field names, never data values.
+Everything runs locally. The tool reads metadata (describe, picklist values) and queries only the lookup and match values it needs, in batches. The tool's own debug lines (`--dev-debug`) show counts and field names, never data values; error messages from failed queries are stripped of values too.
 
 ## Try it
 

@@ -19,7 +19,7 @@ function seededRecords(): Record<string, SfRecord[]> {
   const seed = JSON.parse(readFileSync(join(DEMO, 'seed-data.json'), 'utf8')) as Seed;
   const id = (prefix: string, n: number): string => to18(`${prefix}000000${String(n).padStart(6, '0')}`);
   return {
-    Account: seed.accounts.map(({ RecordType, ...a }, n) => ({ ...a, Id: id('001', n + 1) })),
+    Account: seed.accounts.map((a, n) => ({ ...a, Id: id('001', n + 1) })),
     User: seed.users.map((u, n) => ({ Id: id('005', n + 1), Username: `${u.Email}.demo`, Email: u.Email, Name: `${u.FirstName} ${u.LastName}`, IsActive: u.active })),
   };
 }

@@ -95,7 +95,7 @@ describe('sf import check / mapping', () => {
       [/Which org/, accept],
       [/Which object/, pick('(Account)')],
       [/What should the import do/, accept],
-      [/Column "Webiste" \(for example "www\./, accept],
+      [/column "Webiste" \(for example "www\./, accept],
       [/Save this mapping for next time \(as klanten\.mapping\.yaml\)/, yes],
     ]);
     terminal(prompt);
@@ -108,6 +108,7 @@ describe('sf import check / mapping', () => {
     expect(yaml).to.include('# Fields of Account you can map a column to:');
     const out = output();
     expect(out).to.include('Saved the mapping to klanten.mapping.yaml');
+    expect(out).to.include('Wrote klanten.checked.xlsx');
     expect(out).to.include(`  sf import check --file klanten.xlsx --sobject Account --target-org ${testOrg.username} --mapping klanten.mapping.yaml`);
     expect(out).not.to.include('Did you mean Website');
 
@@ -128,7 +129,7 @@ describe('sf import check / mapping', () => {
 
   it('--interactive asks only about the columns, even with all flags given', async () => {
     const prompt = scripted([
-      [/^La colonne « Webiste »/, pick('Ignorer cette colonne')],
+      [/^Dans quel champ va la colonne « Webiste »/, pick('Ignorer cette colonne')],
       [/^Enregistrer ce mapping/, no],
     ]);
     terminal(prompt);
@@ -164,7 +165,7 @@ describe('sf import check / mapping', () => {
       [/Which file/, pick('klanten.xlsx')],
       [/Which org/, accept],
       [/Which object/, pick('(Account)')],
-      [/Column "Webiste"/, accept],
+      [/column "Webiste"/, accept],
     ]);
     terminal(prompt);
     const result = await ImportMapping.run([]);

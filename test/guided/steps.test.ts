@@ -113,10 +113,10 @@ describe('guided mode: questions', () => {
       ['Janssens', null, null, 'VIP, bellen in de voormiddag en niet na 16u', 'K-0002', 'y'],
     ]);
     const prompt = scripted([
-      [/^Column "Emial" \(for example "an@peeters\.be"\) does not match a field/, accept],
-      [/^Column "Telefoon kantoor"/, accept],
-      [/^Column "Opmerking intern" \(for example "VIP, bellen in de voormiddag …"\)/, pick('Skip')],
-      [/^Column "Klant"/, pick('(AccountId)')],
+      [/^Which field should column "Emial" \(for example "an@peeters\.be"\) go into\? \(type to search\)$/, accept],
+      [/column "Telefoon kantoor"/, accept],
+      [/column "Opmerking intern" \(for example "VIP, bellen in de voorm…"\)/, pick('Skip')],
+      [/column "Klant"/, pick('(AccountId)')],
       [/How are the values in "Klant" matched to a Account/, pick('Account.Customer_Number__c')],
     ]);
     const picks = await pickColumns({ prompt, lang: 'en' }, { sheet, describe, operation: 'insert', describeRelated: (o) => org.describe(o) });
@@ -124,6 +124,7 @@ describe('guided mode: questions', () => {
     const [emial, phone] = prompt.asked;
     expect(emial.kind).to.equal('search');
     expect(emial.choices[0].name).to.equal('Email (Email) — email(80)  ← suggested');
+    expect(emial.choices[0].short).to.equal('Email (Email)');
     expect(emial.choices[1].name).to.equal('Skip this column');
     // Fields already mapped (LastName) or picked before (Email) are not offered again.
     expect(phone.choices.map((c) => c.value)).not.to.include.members(['LastName', 'Email']);
@@ -135,7 +136,7 @@ describe('guided mode: questions', () => {
     const describe = await fixtureOrg().describe('Contact');
     const prompt = scripted([[/Opmerking/, accept]]);
     await pickColumns({ prompt, lang: 'fr' }, { sheet: toSheet('x', [['Opmerking intern'], ['a']]), describe, operation: 'insert', describeRelated: () => fixtureOrg().describe('Account') });
-    expect(prompt.asked[0].message).to.match(/^La colonne « Opmerking intern » \(par exemple « a »\) ne correspond/);
+    expect(prompt.asked[0].message).to.equal('Dans quel champ va la colonne « Opmerking intern » (par exemple « a ») ? (tapez pour chercher)');
     expect(prompt.asked[0].choices[0].name).to.equal('Ignorer cette colonne');
   });
 
@@ -144,7 +145,7 @@ describe('guided mode: questions', () => {
     const prompt = scripted([
       [/What should the import do/, pick('Upsert')],
       [/Which field identifies existing records/, accept],
-      [/Column "Webiste"/, accept],
+      [/column "Webiste"/, accept],
     ]);
     const run = await askRun({ prompt, lang: 'en' }, fixtureOrg(), 'Account', sheet, { operation: 'insert', picks: {}, mapping: { values: { Segment__c: { a: 'b' } } } }, { askOperation: true, log: () => {} });
     expect(run).to.deep.equal({

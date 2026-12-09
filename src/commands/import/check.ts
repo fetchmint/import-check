@@ -9,6 +9,7 @@ import { connectionOrg } from '../../core/org.js';
 import { stats, writeChecked, writeClean, writeMapping, type Stats } from '../../core/output.js';
 import { readSheet } from '../../core/read.js';
 import { resolveInputs, askRun, askSave, realEnv, rerunLines, type Env, type Run } from '../../guided/session.js';
+import { display } from '../../guided/steps.js';
 import { say } from '../../guided/texts.js';
 
 export type CheckResult = Stats & { file: string; sobject: string; operation: Operation; checkedFile: string; cleanFile: string; cleanRows: number };
@@ -119,7 +120,9 @@ export default class ImportCheck extends SfCommand<CheckResult> {
     this.spinner.stop();
 
     const s = stats(result);
-    this.printSummary(basename(file), result, s, lang, name, checkedFile, cleanFile, cleanRows);
+    // Guided mode resolved the file to a full path; show paths the way the user sees the folder.
+    const shown = (path: string): string => (guided ? display(path, cwd) : path);
+    this.printSummary(basename(file), result, s, lang, name, shown(checkedFile), shown(cleanFile), cleanRows);
     if (picker) {
       this.log('');
       for (const line of rerunLines(lang, cwd, { ...inputs, sobject: result.describe.name, org: name }, run)) this.log(line);

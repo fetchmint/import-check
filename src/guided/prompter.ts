@@ -4,7 +4,8 @@ import search from '@inquirer/search';
 import select from '@inquirer/select';
 import { norm } from '../core/values.js';
 
-export type Choice<T> = { name: string; value: T; description?: string };
+/** `short` is what the answer line shows once picked (default: the name). */
+export type Choice<T> = { name: string; value: T; description?: string; short?: string };
 
 /** The questions guided mode asks. The real one uses @inquirer; tests pass a scripted one. */
 export type Prompter = {

@@ -102,7 +102,7 @@ const sampleOf = (sheet: Sheet, index: number): string | undefined => {
   const cell = sheet.rows.map((r) => r.cells[index]).find((c) => c !== null && c !== undefined);
   if (cell === undefined) return undefined;
   const text = cellText(cell);
-  return text.length > 30 ? text.slice(0, 29) + '…' : text;
+  return text.length > 24 ? text.slice(0, 23) + '…' : text;
 };
 
 export type ColumnPicks = Record<string, string | null>;
@@ -131,7 +131,7 @@ export async function pickColumns(
     // A repeated header can only be mapped once (mapping-file keys are unique).
     if (c.status !== 'unknown' || Object.hasOwn(picks, c.header)) continue;
     const suggestions = suggestFields(c.header, describe, operation, used).slice(0, 3);
-    const choice = (f: Field, tag = ''): Choice<string | null> => ({ name: `${fieldTitle(f)} — ${typeLabel(f)}${tag}`, value: f.name });
+    const choice = (f: Field, tag = ''): Choice<string | null> => ({ name: `${fieldTitle(f)} — ${typeLabel(f)}${tag}`, value: f.name, short: fieldTitle(f) });
     const choices: Array<Choice<string | null>> = [
       ...suggestions.map((f) => choice(f, `  ← ${say('suggested', lang)}`)),
       { name: say('skip', lang), value: null },

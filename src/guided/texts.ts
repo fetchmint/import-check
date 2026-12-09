@@ -48,9 +48,9 @@ const TEXTS = {
   },
   inFile: { en: 'in the file as "{header}"', nl: 'in het bestand als "{header}"', fr: 'dans le fichier comme « {header} »' },
   pickField: {
-    en: 'Column "{header}"{sample} does not match a field. Which field is it? (type to search)',
-    nl: 'Kolom "{header}"{sample} komt met geen veld overeen. Welk veld is het? (typ om te zoeken)',
-    fr: 'La colonne « {header} »{sample} ne correspond à aucun champ. Quel champ est-ce ? (tapez pour chercher)',
+    en: 'Which field should column "{header}"{sample} go into? (type to search)',
+    nl: 'In welk veld moet kolom "{header}"{sample}? (typ om te zoeken)',
+    fr: 'Dans quel champ va la colonne « {header} »{sample} ? (tapez pour chercher)',
   },
   sample: { en: ' (for example "{value}")', nl: ' (bijvoorbeeld "{value}")', fr: ' (par exemple « {value} »)' },
   suggested: { en: 'suggested', nl: 'voorgesteld', fr: 'suggéré' },

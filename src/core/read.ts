@@ -25,6 +25,14 @@ export async function readSheet(path: string, sheetName?: string): Promise<Sheet
   throw new FileError(`Unsupported file type "${ext}". Use .xlsx or .csv (save .xls files as .xlsx first).`);
 }
 
+/** Worksheet names of an .xlsx file, in workbook order; none for a CSV. */
+export async function sheetNames(path: string): Promise<string[]> {
+  if (extname(path).toLowerCase() !== '.xlsx') return [];
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.readFile(path);
+  return wb.worksheets.map((w) => w.name);
+}
+
 async function readXlsx(path: string, sheetName?: string): Promise<Sheet> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(path);

@@ -27,7 +27,7 @@ For `klanten.xlsx`, it writes two files in the same folder:
 
 1. Download and run the Salesforce CLI installer from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). Git is not needed.
 2. Open a terminal and log in to your org: `sf org login web --alias <name>` (replace `<name>` with any short name for the org).
-3. Install the plugin: `sf plugins install https://github.com/fetchmint/import-check`
+3. Install the plugin: `sf plugins install fetchmint/import-check`
 
 Then go to the folder with your file, run `sf import check`, and answer the questions.
 
@@ -36,7 +36,7 @@ Then go to the folder with your file, run `sf import check`, and answer the ques
 Requires Node 22+ and the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli). Install straight from GitHub:
 
 ```sh
-sf plugins install https://github.com/fetchmint/import-check
+sf plugins install fetchmint/import-check
 ```
 
 The Salesforce CLI asks once to confirm because the plugin is not digitally signed; that is normal for plugins not made by Salesforce. Adding it to `unsignedPluginAllowList.json` skips the prompt.
@@ -67,7 +67,7 @@ sf import check
 
 ![sf import check asking for the file, the object, and a field for an unmatched column](media/guided.gif)
 
-It asks you to pick the file, the org, the object, and whether to insert, update, or upsert. For every column it can't match, it lists the available fields with suggestions at the top; start typing to search. It can save your choices to `<file>.mapping.yaml` for next time (saving into the mapping file you started from keeps your comments in it). At the end it prints the command to repeat the run without questions, and asks whether to open the checked workbook in your spreadsheet app. The questions, including yes/no (`J/n` in Dutch, `O/n` in French), follow `--lang`. `sf import mapping` works interactively in the same way.
+It asks you to pick the file, the org, the object, and whether to insert, update, or upsert. For every column it can't match, it lists the available fields with suggestions at the top; start typing to search. It can save your choices to `<file>.mapping.yaml` for next time (saving back to the mapping file you started from keeps your comments). At the end, it prints the command to repeat the run without questions and asks whether to open the checked workbook in your spreadsheet app. The questions, including yes/no prompts (`J/n` in Dutch, `O/n` in French), follow `--lang`. `sf import mapping` works interactively in the same way.
 
 For scripts and repeat runs, pass flags directly:
 
@@ -85,39 +85,39 @@ sf import check --file klanten.xlsx --sobject Account --target-org klant-uat \
 
 Other flags: `--sheet <name>` picks a worksheet; `--interactive` asks you to map unmatched columns even when all flags are given; `--json` prints machine-readable output. When running with `--json`, without a terminal, or in CI, no questions are asked: a missing flag returns an error (exit code `2`).
 
-After every check with clean rows, it prints the command that loads the clean CSV, matching the operation: `sf data import bulk` for insert, `sf data update bulk` for update, `sf data upsert bulk --external-id <match field>` for upsert, each with `--line-ending LF --wait 10`. It never runs that command itself.
+After every check with clean rows, `sf import check` prints the command to load the clean CSV for the chosen operation: `sf data import bulk` for insert, `sf data update bulk` for update, or `sf data upsert bulk --external-id <match field>` for upsert, each with `--line-ending LF --wait 10`. It never runs that command itself.
 
-`sf import mapping` can also set columns without opening the mapping file: `--set "Emial=Email"` (repeat it for more columns; nothing after `=` skips the column; `Relationship.Field` matches a lookup on an external ID). With `--set` or `--update`, an existing mapping file is updated in place, keeping its comments and value maps, instead of refused.
+`sf import mapping` can also set column mappings without opening the file: pass `--set "Emial=Email"` (repeat it for more columns; leave the right side of `=` empty to skip a column; use `Relationship.Field` to match a lookup on an external ID). With `--set` or `--update`, it updates an existing mapping file in place (keeping its comments and value maps) instead of refusing to overwrite it.
 
 ## JSON output
 
 With `--json`, both commands print the standard `sf` JSON envelope (`status`, `result`, `warnings`). The JSON never contains values from the file: only column headers, row numbers, field names, and org metadata such as labels and allowed picklist values.
 
-`sf import check --json` returns in `result`:
+In `result`, `sf import check --json` returns:
 
 - `file`, `sobject`, `operation`, `rows`, `ok`, `warnings`, `errors`, `fixed`, `emptyRows`, `checkedFile`, `cleanFile`, `cleanRows`.
 - `problems`: `[{ check, severity, count }]`, one entry per kind of problem.
-- `columns`: one entry per column in the file: `header`, `index` (0-based), `status` (`matched`, `unknown`, `ignored`, `notWritable`, or `duplicate`), `field` (`{ name, label }`), `matchBy` for a lookup matched on an external ID (`Parent.Customer_Number__c`), `duplicateOf` (the column that already fills the field), and for unknown columns a `suggestion` (`{ name, label }`).
-- `issues`: one entry per problem cell or row: `row` (the row number in the file; the header row for column problems), `column` (header), `field` (API name), `check`, `severity` (`error`, `warning`, or `fixed`), `message` (in English, without the cell value), plus `fix` (the value a cell was changed to) and `suggestion` (an allowed picklist value or a field) when those come from the org. Column problems come first, then errors, warnings, and fixes. The list stops at 500 entries; `issueCount` is the total and `issuesTruncated` is `true` when entries were left out. The counts in `problems` always cover all of them.
-- `nextCommand`: the command that loads the clean CSV (absent when no row is clean).
+- `columns`: one entry per column in the file, with `header`, `index` (0-based), `status` (`matched`, `unknown`, `ignored`, `notWritable`, or `duplicate`), `field` (`{ name, label }`), `matchBy` (for a lookup matched on an external ID, such as `Parent.Customer_Number__c`), `duplicateOf` (the column that already fills the field), and `suggestion` (`{ name, label }`, for unknown columns).
+- `issues`: one entry per problem cell or row, with `row` (the row number in the file, or the header row for column problems), `column` (header), `field` (API name), `check`, `severity` (`error`, `warning`, or `fixed`), `message` (in English, without the cell value), plus `fix` (the value a cell was changed to) and `suggestion` (an allowed picklist value or a field) when those come from the org. Column problems come first, followed by errors, warnings, and fixes. At most 500 entries are returned; `issueCount` is the total, and `issuesTruncated` is `true` when entries were left out. The counts in `problems` always cover every issue.
+- `nextCommand`: the command to load the clean CSV (absent when no rows are clean).
 
-`sf import mapping --json` returns `mappingFile`, `mapped`, `unknown`, `updated` (an existing file was updated), `sobject`, `columns` (as above), and `fields`: every field a column can be mapped to, with `name`, `label`, `type` (as Setup shows it, like `string(255)` or `Lookup(Account)`), `requiredOnInsert`, `createable`, `updateable`, `externalId`, and for lookups `lookup: { objects, by }`, where `by` lists what the column can hold (`Salesforce ID`, `record name`, `username`, `email`, or `Parent.<external ID field>`).
+In `result`, `sf import mapping --json` returns `mappingFile`, `mapped`, `unknown`, `updated` (`true` when an existing file was updated), `sobject`, `columns` (as above), and `fields`. Each entry in `fields` describes a field a column can be mapped to: `name`, `label`, `type` (as shown in Setup, such as `string(255)` or `Lookup(Account)`), `requiredOnInsert`, `createable`, `updateable`, `externalId`, and (for lookups) `lookup: { objects, by }`, where `by` lists what the column can hold (`Salesforce ID`, `record name`, `username`, `email`, or `Parent.<external ID field>`).
 
 ## Use with an AI agent
 
-[`skills/import-check/SKILL.md`](skills/import-check/SKILL.md) is an [Agent Skill](https://agentskills.io) that teaches a coding agent on your machine to run Import Check for you: check that `sf`, the plugin, and a logged-in org are there; run `sf import check --json`; map unmatched columns with `sf import mapping --json` and `--set` (asking you when a choice is a judgment call); then summarize the results and draft a short message to the client about the checked workbook.
+[`skills/import-check/SKILL.md`](skills/import-check/SKILL.md) is an [Agent Skill](https://agentskills.io) that teaches a coding agent on your machine to run Import Check for you. The agent checks that `sf`, the plugin, and a logged-in org are ready, runs `sf import check --json`, maps unmatched columns with `sf import mapping --json` and `--set` (asking you when a choice is a judgment call), summarizes the results, and drafts a short message to the client about the checked workbook.
 
-Its rules: the agent works only from the `--json` output and never opens the client file, the checked workbook, the clean CSV, or the mapping file, so values from the file never reach the model. It never loads data or changes the org; it shows you the load command to run yourself. The plugin itself only reads the org.
+Under the skill's rules, the agent works only from the `--json` output and never opens the client file, the checked workbook, the clean CSV, or the mapping file, so values from the file never reach the model. It never loads data or changes the org; instead, it gives you the load command to run yourself. The plugin itself only reads the org.
 
 To install it, copy the `skills/import-check` folder (from a clone or the ZIP download of this repository) to where your agent looks for skills:
 
-| Agent | Your projects | One project |
+| Agent | All projects | One project |
 |---|---|---|
 | Claude Code | `~/.claude/skills/` | `.claude/skills/` |
 | OpenAI Codex | `~/.agents/skills/` | `.agents/skills/` |
 | GitHub Copilot (CLI, VS Code agent mode, cloud agent) | `~/.copilot/skills/` or `~/.agents/skills/` | `.github/skills/`, `.claude/skills/`, or `.agents/skills/` |
 
-The rules are instructions to the agent. In Claude Code you can also enforce part of them with deny rules in the client folder's `.claude/settings.json`; they block Claude Code's file tools, not every shell command:
+These rules are instructions to the agent. In Claude Code, you can also enforce part of them with deny rules in the client folder's `.claude/settings.json` (they block Claude Code's file tools, not every shell command):
 
 ```json
 {

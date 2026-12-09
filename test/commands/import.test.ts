@@ -98,7 +98,7 @@ describe('sf import check / mapping', () => {
     expect(result.issueCount).to.equal(result.problems.reduce((n, p) => n + p.count, 0));
     expect(result.issues).to.have.length(Math.min(result.issueCount, MAX_ISSUES));
     expect(result.issuesTruncated).to.equal(result.issueCount > MAX_ISSUES);
-    expect(result.nextCommand).to.match(/^sf data import bulk --file .*klanten\.clean\.csv --sobject Account /);
+    expect(result.nextCommand).to.match(/^sf data import bulk --file .*klanten\.clean\.csv"? --sobject Account /);
     // Spot checks; test/core/report.test.ts checks every cell.
     const json = JSON.stringify(result);
     for (const value of ['Bakkerij Janssens', 'www.', '@example']) expect(json).not.to.include(value);

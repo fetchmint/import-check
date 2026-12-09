@@ -43,6 +43,7 @@ jobs:
       # The checked-out code, packed as npm would publish it. "y" answers the unsigned-plugin question.
       - name: sf plugins install (this checkout)
         run: |
+          npm ci
           npm pack --pack-destination "$RUNNER_TEMP"
           tarball=$(node -p "require('path').join(process.env.RUNNER_TEMP, 'fetchmint-import-check-' + require('./package.json').version + '.tgz').replace(/\\\\/g, '/')")
           echo y | sf plugins install "file:$tarball"

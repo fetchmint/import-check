@@ -307,6 +307,11 @@ describe('sf import check / mapping', () => {
     }
     // A failed --set leaves the file alone.
     expect(readFileSync(path, 'utf8')).to.equal(yaml);
+    // --update alone re-reads the existing file: same columns, nothing lost.
+    const again = await ImportMapping.run([...args, '--update', '--json']);
+    expect(again.updated).to.equal(true);
+    expect(again.fields.length).to.be.greaterThan(10);
+    expect(readFileSync(path, 'utf8')).to.equal(yaml);
   });
 
   it('guided: saving picks into the mapping in use keeps its comments', async () => {

@@ -33,10 +33,14 @@ const setFlag = Flags.string({
   multiple: true,
 });
 
+const updateFlag = Flags.boolean({
+  summary: 'If the mapping file exists, update it in place (keeping comments and value maps, adding new value maps) instead of refusing. Implied by --set.',
+});
+
 export default class ImportMapping extends SfCommand<MappingResult> {
   public static readonly summary = 'Write a starter mapping file for an import file.';
   public static readonly description =
-    'Matches the columns of the file to fields of the object and writes <name>.mapping.yaml: the matched columns, the unknown ones (with suggestions), a value map for picklist values that are not allowed, and a list of all fields you can map to. Edit it and pass it to "sf import check --mapping" in the next round. With --set, sets columns without opening the file; an existing mapping file is then updated instead of refused.\n\n' +
+    'Matches the columns of the file to fields of the object and writes <name>.mapping.yaml: the matched columns, the unknown ones (with suggestions), a value map for picklist values that are not allowed, and a list of all fields you can map to. Edit it and pass it to "sf import check --mapping" in the next round. With --set, sets columns without opening the file; with --set or --update, an existing mapping file is updated in place instead of refused.\n\n' +
     GUIDED_HELP;
 
   public static readonly examples = [
@@ -46,7 +50,7 @@ export default class ImportMapping extends SfCommand<MappingResult> {
   ];
 
   /** As help shows them; without a terminal, run() parses the strict versions (file, object and org required). */
-  public static readonly flags = { ...guidedOrgFlags, interactive: interactiveFlag, set: setFlag };
+  public static readonly flags = { ...guidedOrgFlags, interactive: interactiveFlag, set: setFlag, update: updateFlag };
 
   /** Replaced in tests. */
   public static env: Env = realEnv;
@@ -55,7 +59,7 @@ export default class ImportMapping extends SfCommand<MappingResult> {
     const env = ImportMapping.env;
     const interactive = env.canPrompt(this.jsonEnabled());
     const { flags, metadata } = await this.parse({
-      flags: interactive ? ImportMapping.flags : { ...orgFlags, interactive: interactiveFlag, set: setFlag },
+      flags: interactive ? ImportMapping.flags : { ...orgFlags, interactive: interactiveFlag, set: setFlag, update: updateFlag },
       baseFlags: ImportMapping.baseFlags,
       enableJsonFlag: true,
       strict: true,
@@ -70,8 +74,8 @@ export default class ImportMapping extends SfCommand<MappingResult> {
 
     const mappingFile = outputPath(file, '.mapping.yaml');
     const sets = flags.set ?? [];
-    // With --set, an existing file is updated in place; without it, it is only replaced after a yes in a terminal.
-    const update = sets.length > 0 && existsSync(mappingFile);
+    // With --set or --update, an existing file is updated in place; otherwise it is only replaced after a yes in a terminal.
+    const update = (sets.length > 0 || Boolean(flags.update)) && existsSync(mappingFile);
     if (!update) await refuseExisting(env, interactive, mappingFile, cwd);
     const sheet = await readSheet(file, sheetName);
     const client = connectionOrg(org.getConnection());

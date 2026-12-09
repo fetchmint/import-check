@@ -141,6 +141,18 @@ describe('sf import check / mapping', () => {
     expect(out).to.include(`sf import check --file klanten.xlsx --sobject Account --target-org ${testOrg.username} --lang fr --interactive`);
   });
 
+  it('guided: not logged in to any org says how to log in before asking anything, and exits 2', async () => {
+    terminal(silent);
+    ImportCheck.env = { ...ImportCheck.env, listOrgs: async () => [] };
+    try {
+      await ImportCheck.run([]);
+      expect.fail('should throw');
+    } catch (e) {
+      expect((e as Error).message).to.include('sf org login web --alias <name>');
+      expect(process.exitCode).to.equal(2);
+    }
+  });
+
   it('with all flags in a terminal, asks nothing', async () => {
     terminal(silent);
     await ImportCheck.run(['--file', join(dir, 'klanten.xlsx'), '--sobject', 'Account', '--target-org', testOrg.username]);

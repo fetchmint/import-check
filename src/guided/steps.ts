@@ -59,8 +59,10 @@ export async function offerMapping({ prompt, lang }: Ask, mappingFile: string, c
   return (await prompt.confirm({ message: say('useMapping', lang, { file: display(mappingFile, cwd) }), default: true })) ? mappingFile : undefined;
 }
 
+export const noOrgsError = (lang: Lang): SfError => new SfError(say('noOrgs', lang), 'NoOrgsError', undefined, 2);
+
 export async function pickOrg({ prompt, lang }: Ask, orgs: OrgEntry[]): Promise<string> {
-  if (!orgs.length) throw new SfError(say('noOrgs', lang), 'NoOrgsError', undefined, 2);
+  if (!orgs.length) throw noOrgsError(lang);
   const sorted = [...orgs].sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || (a.alias ?? a.username).localeCompare(b.alias ?? b.username));
   const choices = sorted.map((o) => {
     const tags = [o.isDefault ? say('defaultOrg', lang) : '', o.expired ? say('expired', lang) : ''].filter(Boolean);

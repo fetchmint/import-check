@@ -11,6 +11,7 @@ import {
   commandLine,
   display,
   isXlsx,
+  noOrgsError,
   offerMapping,
   pickColumns,
   pickFile,
@@ -65,10 +66,13 @@ export async function resolveInputs(env: Env, lang: Lang, guided: boolean, given
 export async function askInputs(env: Env, lang: Lang, given: Given, opts: { offerMapping?: (file: string) => string }): Promise<Inputs> {
   const ask = { prompt: env.prompt, lang };
   const cwd = env.cwd();
+  // Not logged in to any org: say so before asking anything else.
+  const orgs = given.org && !given.orgFromDefault ? undefined : await env.listOrgs();
+  if (orgs?.length === 0) throw noOrgsError(lang);
   const file = given.file ?? (await pickFile(ask, cwd));
   const sheet = given.sheet ?? (isXlsx(file) ? await pickSheet(ask, await sheetNames(file)) : undefined);
   const mapping = given.mapping ?? (opts.offerMapping ? await offerMapping(ask, opts.offerMapping(file), cwd) : undefined);
-  const org = given.org && !given.orgFromDefault ? given.org : await Org.create({ aliasOrUsername: await pickOrg(ask, await env.listOrgs()) });
+  const org = orgs ? await Org.create({ aliasOrUsername: await pickOrg(ask, orgs) }) : given.org!;
   const sobject = given.sobject ?? (await pickObject(ask, await env.listObjects(org)));
   return { file, sheet, sobject, org, mapping };
 }

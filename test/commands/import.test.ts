@@ -154,6 +154,20 @@ describe('sf import check / mapping', () => {
     }
   });
 
+  it('guided: does not ask what the flags already say', async () => {
+    const prompt = scripted([
+      [/Which file/, pick('klanten.xlsx')],
+      [/Which org/, accept],
+      [/column "Webiste"/, pick('Skip')],
+      [/Save this mapping/, no],
+    ]);
+    terminal(prompt);
+    const result = await ImportCheck.run(['--sobject', 'Account', '--operation', 'upsert', '--match-field', 'Customer_Number__c']);
+    expect(prompt.left()).to.equal(0);
+    expect(result.operation).to.equal('upsert');
+    expect(output()).to.include('--operation upsert --match-field Customer_Number__c --interactive');
+  });
+
   it('with all flags in a terminal, asks nothing', async () => {
     terminal(silent);
     await ImportCheck.run(['--file', join(dir, 'klanten.xlsx'), '--sobject', 'Account', '--target-org', testOrg.username]);

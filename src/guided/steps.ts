@@ -22,7 +22,11 @@ const OURS = /(\.checked\.xlsx|\.clean\.csv)$/i;
 export function importFiles(dir: string): string[] {
   return readdirSync(dir)
     .filter((n) => IMPORTABLE.test(n) && !OURS.test(n) && !n.startsWith('~$'))
-    .map((n) => ({ path: join(dir, n), time: statSync(join(dir, n)).mtimeMs }))
+    .flatMap((n) => {
+      // Skip what can't be read as a file (broken links, folders named like a file).
+      const stat = statSync(join(dir, n), { throwIfNoEntry: false });
+      return stat?.isFile() ? [{ path: join(dir, n), time: stat.mtimeMs }] : [];
+    })
     .sort((a, b) => b.time - a.time)
     .map((f) => f.path);
 }

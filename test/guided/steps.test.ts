@@ -1,4 +1,4 @@
-import { mkdtempSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect } from 'chai';
@@ -33,6 +33,7 @@ const folder = (files: string[]): string => {
 describe('guided mode: questions', () => {
   it('lists .xlsx and .csv files newest first, without our outputs and Excel lock files', () => {
     const dir = folder(['new.csv', 'klanten.xlsx', 'klanten.checked.xlsx', 'klanten.clean.csv', '~$klanten.xlsx', 'notes.txt', 'OLD.CSV']);
+    symlinkSync(join(dir, 'gone.xlsx'), join(dir, 'broken.xlsx'));
     expect(importFiles(dir).map((f) => f.slice(dir.length + 1))).to.deep.equal(['new.csv', 'klanten.xlsx', 'OLD.CSV']);
   });
 

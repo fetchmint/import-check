@@ -1,0 +1,6 @@
+# Same line endings on every OS, so tests that read text fixtures behave the same on Windows.
+* text=auto eol=lf
+*.xlsx binary
+*.png binary
+*.gif binary
+*.cmd text eol=crlf

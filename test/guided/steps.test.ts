@@ -35,7 +35,11 @@ const folder = (files: string[]): string => {
 describe('guided mode: questions', () => {
   it('lists .xlsx and .csv files newest first, without our outputs and Excel lock files', () => {
     const dir = folder(['new.csv', 'klanten.xlsx', 'klanten.checked.xlsx', 'klanten.clean.csv', '~$klanten.xlsx', 'notes.txt', 'OLD.CSV']);
-    symlinkSync(join(dir, 'gone.xlsx'), join(dir, 'broken.xlsx'));
+    try {
+      symlinkSync(join(dir, 'gone.xlsx'), join(dir, 'broken.xlsx'));
+    } catch {
+      // Windows without symlink rights: the broken-link case can't be set up there.
+    }
     expect(importFiles(dir).map((f) => f.slice(dir.length + 1))).to.deep.equal(['new.csv', 'klanten.xlsx', 'OLD.CSV']);
   });
 

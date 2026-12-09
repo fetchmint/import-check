@@ -2,7 +2,9 @@ import confirm from '@inquirer/confirm';
 import input from '@inquirer/input';
 import search from '@inquirer/search';
 import select from '@inquirer/select';
+import type { Lang } from '../core/messages.js';
 import { norm } from '../core/values.js';
+import { say } from './texts.js';
 
 /** `short` is what the answer line shows once picked (default: the name). */
 export type Choice<T> = { name: string; value: T; description?: string; short?: string };
@@ -13,7 +15,8 @@ export type Prompter = {
   /** A list you can type in to filter. The first choice is highlighted. */
   search<T>(q: { message: string; choices: Array<Choice<T>> }): Promise<T>;
   input(q: { message: string; default?: string; validate?: (s: string) => true | string }): Promise<string>;
-  confirm(q: { message: string; default?: boolean }): Promise<boolean>;
+  /** A yes/no question; the hint and answer words follow `lang` ("J/n" in Dutch, "O/n" in French). y and n always work. */
+  confirm(q: { message: string; default?: boolean; lang?: Lang }): Promise<boolean>;
 };
 
 /** Choices whose name contains every typed word, ignoring case, accents and punctuation. */
@@ -33,7 +36,11 @@ export const inquirerPrompter: Prompter = {
   search: <T>(q: { message: string; choices: Array<Choice<T>> }) =>
     search<T>({ message: q.message, pageSize: PAGE, source: (term) => filterChoices(q.choices, term) }),
   input: (q) => input(q),
-  confirm: (q) => confirm(q),
+  confirm: ({ lang = 'en', ...q }) =>
+    confirm({
+      ...q,
+      theme: { keywords: { yes: say('yes', lang), no: say('no', lang), error: (k: { yes: string; no: string }) => say('yesOrNo', lang, k) } },
+    }),
 };
 
 const CI_VARS = ['CI', 'CONTINUOUS_INTEGRATION', 'BUILD_NUMBER', 'RUN_ID', 'TF_BUILD', 'GITHUB_ACTIONS', 'GITLAB_CI', 'JENKINS_URL', 'BUILDKITE', 'CIRCLECI', 'TEAMCITY_VERSION'];

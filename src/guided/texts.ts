@@ -78,6 +78,15 @@ const TEXTS = {
     nl: 'Om deze controle opnieuw uit te voeren zonder vragen:',
     fr: 'Pour relancer cette vérification sans questions :',
   },
+  yes: { en: 'Yes', nl: 'Ja', fr: 'Oui' },
+  no: { en: 'No', nl: 'Nee', fr: 'Non' },
+  yesOrNo: { en: 'Answer "{yes}" or "{no}".', nl: 'Antwoord "{yes}" of "{no}".', fr: 'Répondez « {yes} » ou « {no} ».' },
+  openChecked: { en: 'Open {file} now?', nl: '{file} nu openen?', fr: 'Ouvrir {file} maintenant ?' },
+  cantOpen: {
+    en: 'Could not open {file}; open it from the folder yourself.',
+    nl: 'Kon {file} niet openen; open het zelf vanuit de map.',
+    fr: 'Impossible d’ouvrir {file} ; ouvrez-le vous-même depuis le dossier.',
+  },
   cancelled: { en: 'Cancelled.', nl: 'Geannuleerd.', fr: 'Annulé.' },
 } satisfies Record<string, Text>;
 

@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect } from 'chai';
@@ -7,7 +7,9 @@ import { stubSfCommandUx } from '@salesforce/sf-plugins-core';
 import { parse } from 'yaml';
 import ImportCheck from '../../src/commands/import/check.js';
 import ImportMapping from '../../src/commands/import/mapping.js';
+import { MAX_ISSUES } from '../../src/core/report.js';
 import { realEnv } from '../../src/guided/session.js';
+import { quoteArg } from '../../src/guided/steps.js';
 import { fixtureOrg } from '../helpers/fixture-org.js';
 import { accept, no, pick, scripted, silent, yes } from '../helpers/scripted.js';
 
@@ -18,6 +20,7 @@ describe('sf import check / mapping', () => {
   const testOrg = new MockTestOrgData();
   let dir: string;
   let ux: ReturnType<typeof stubSfCommandUx>;
+  let opened: string[];
 
   beforeEach(async () => {
     await $$.stubAuths(testOrg);
@@ -37,6 +40,7 @@ describe('sf import check / mapping', () => {
     dir = mkdtempSync(join(tmpdir(), 'import-check-cmd-'));
     copyFileSync(join(DEMO, 'klanten.xlsx'), join(dir, 'klanten.xlsx'));
     process.exitCode = undefined;
+    opened = [];
     // As in a pipeline: no terminal, so nothing may be asked.
     ImportCheck.env = ImportMapping.env = { ...realEnv, canPrompt: () => false, prompt: silent, cwd: () => dir };
   });
@@ -60,6 +64,9 @@ describe('sf import check / mapping', () => {
         { name: 'Account', label: 'Account' },
         { name: 'Contact', label: 'Contact' },
       ],
+      open: async (path) => {
+        opened.push(path);
+      },
     };
   };
 
@@ -77,6 +84,29 @@ describe('sf import check / mapping', () => {
     expect(out).to.include('Geen veld komt overeen met kolom "Webiste", dus ze wordt genegeerd. Bedoel je Website (Website)?');
     expect(out).not.to.include(testOrg.instanceUrl);
     expect(out).not.to.include('without questions');
+    // The next step is printed, never run.
+    const csv = join(dir, 'klanten.clean.csv');
+    const next = `sf data import bulk --file ${quoteArg(csv)} --sobject Account --target-org ${testOrg.username} --line-ending LF --wait 10`;
+    expect(out).to.include(`To load the ${result.cleanRows} clean rows (Import Check never loads anything itself):\n  ${next}`);
+    expect(result.nextCommand).to.equal(next);
+  });
+
+  it('--json: totals as before, plus columns, issues without cell values, and the load command', async () => {
+    const result = await ImportCheck.run(['--file', join(dir, 'klanten.xlsx'), '--sobject', 'Account', '--target-org', testOrg.username, '--json']);
+    expect(Object.keys(result)).to.include.members(['file', 'sobject', 'operation', 'rows', 'ok', 'warnings', 'errors', 'fixed', 'emptyRows', 'problems', 'checkedFile', 'cleanFile', 'cleanRows']);
+    expect(result.columns.find((c) => c.header === 'Webiste')).to.deep.equal({ header: 'Webiste', index: 11, status: 'unknown', suggestion: { name: 'Website', label: 'Website' } });
+    expect(result.issueCount).to.equal(result.problems.reduce((n, p) => n + p.count, 0));
+    expect(result.issues).to.have.length(Math.min(result.issueCount, MAX_ISSUES));
+    expect(result.issuesTruncated).to.equal(result.issueCount > MAX_ISSUES);
+    expect(result.nextCommand).to.match(/^sf data import bulk --file .*klanten\.clean\.csv --sobject Account /);
+    // Spot checks; test/core/report.test.ts checks every cell.
+    const json = JSON.stringify(result);
+    for (const value of ['Bakkerij Janssens', 'www.', '@example']) expect(json).not.to.include(value);
+  });
+
+  it('upsert and update: the load command matches the operation', async () => {
+    const upsert = await ImportCheck.run(['--file', join(dir, 'klanten.xlsx'), '--sobject', 'Account', '--target-org', testOrg.username, '--operation', 'upsert', '--match-field', 'customer_number__c', '--json']);
+    expect(upsert.nextCommand).to.match(/^sf data upsert bulk --file .* --sobject Account --target-org \S+ --external-id Customer_Number__c --line-ending LF --wait 10$/);
   });
 
   it('never asks without a terminal: a missing flag is an error with exit code 2', async () => {
@@ -97,6 +127,7 @@ describe('sf import check / mapping', () => {
       [/What should the import do/, accept],
       [/column "Webiste" \(for example "www\./, accept],
       [/Save this mapping for next time \(as klanten\.mapping\.yaml\)/, yes],
+      [/^Open klanten\.checked\.xlsx now\?$/, yes],
     ]);
     terminal(prompt);
     const result = await ImportCheck.run([]);
@@ -111,6 +142,7 @@ describe('sf import check / mapping', () => {
     expect(out).to.include('Wrote klanten.checked.xlsx');
     expect(out).to.include(`  sf import check --file klanten.xlsx --sobject Account --target-org ${testOrg.username} --mapping klanten.mapping.yaml`);
     expect(out).not.to.include('Did you mean Website');
+    expect(opened).to.deep.equal([join(dir, 'klanten.checked.xlsx')]);
 
     // Next round: the saved mapping is offered, and no column needs a question.
     const again = scripted([
@@ -119,6 +151,7 @@ describe('sf import check / mapping', () => {
       [/Which org/, accept],
       [/Which object/, pick('(Account)')],
       [/What should the import do/, accept],
+      [/^Open klanten\.checked\.xlsx now\?$/, no],
     ]);
     terminal(again);
     ux.log.resetHistory();
@@ -131,6 +164,7 @@ describe('sf import check / mapping', () => {
     const prompt = scripted([
       [/^Dans quel champ va la colonne « Webiste »/, pick('Ignorer cette colonne')],
       [/^Enregistrer ce mapping/, no],
+      [/^Ouvrir klanten\.checked\.xlsx maintenant \?$/, no],
     ]);
     terminal(prompt);
     await ImportCheck.run(['--file', join(dir, 'klanten.xlsx'), '--sobject', 'Account', '--target-org', testOrg.username, '--interactive', '--lang', 'fr']);
@@ -160,6 +194,7 @@ describe('sf import check / mapping', () => {
       [/Which org/, accept],
       [/column "Webiste"/, pick('Skip')],
       [/Save this mapping/, no],
+      [/^Open klanten\.checked\.xlsx now\?$/, no],
     ]);
     terminal(prompt);
     const result = await ImportCheck.run(['--sobject', 'Account', '--operation', 'upsert', '--match-field', 'Customer_Number__c']);
@@ -224,6 +259,87 @@ describe('sf import check / mapping', () => {
     } catch (e) {
       expect((e as Error).message).to.include('already exists');
       expect(process.exitCode).to.equal(2);
+    }
+  });
+
+  it('sf import mapping --json: the columns and every field a column can map to', async () => {
+    const result = await ImportMapping.run(['--file', join(dir, 'klanten.xlsx'), '--sobject', 'Account', '--target-org', testOrg.username, '--json']);
+    expect(result.columns.find((c) => c.header === 'Naam')).to.deep.equal({ header: 'Naam', index: 1, status: 'matched', field: { name: 'Name', label: 'Account Name' } });
+    expect(result.columns.find((c) => c.header === 'Webiste')?.suggestion).to.deep.equal({ name: 'Website', label: 'Website' });
+    expect(result.fields.find((f) => f.name === 'Name')).to.include({ requiredOnInsert: true });
+    expect(result.fields.find((f) => f.name === 'ParentId')?.lookup?.by).to.include('Parent.Customer_Number__c');
+    expect(result.updated).to.equal(false);
+  });
+
+  it('sf import mapping --set: sets columns without opening the file, and updates an existing one in place', async () => {
+    const file = join(dir, 'klanten.xlsx');
+    const args = ['--file', file, '--sobject', 'Account', '--target-org', testOrg.username];
+    await ImportMapping.run([...args, '--set', 'Webiste=Website']);
+    const path = join(dir, 'klanten.mapping.yaml');
+    expect((parse(readFileSync(path, 'utf8')) as { columns: Record<string, string> }).columns.Webiste).to.equal('Website');
+
+    // A hand-written comment and value map survive the next --set.
+    const edited = readFileSync(path, 'utf8')
+      .replace('columns:\n', 'columns:\n  # Klant vroeg om Vestiging te negeren\n')
+      .replace('values:\n  {}', 'values:\n  Industry:\n    Bakkerij: Food & Beverage  # afgesproken met klant');
+    writeFileSync(path, edited);
+    const result = await ImportMapping.run([...args, '--set', 'Vestiging=', '--set', 'webiste = Website']);
+    expect(result.updated).to.equal(true);
+    const yaml = readFileSync(path, 'utf8');
+    expect(yaml).to.include('# Klant vroeg om Vestiging te negeren');
+    expect(yaml).to.include('Bakkerij: Food & Beverage # afgesproken met klant');
+    expect(yaml).to.include('# Fields of Account you can map a column to:');
+    expect((parse(yaml) as { columns: Record<string, string | null> }).columns).to.include({ Vestiging: null, Webiste: 'Website' });
+    expect(result.columns.find((c) => c.header === 'Vestiging')?.status).to.equal('ignored');
+
+    for (const [set, error] of [
+      ['Nope=Name', 'the file has no column "Nope"'],
+      ['Webiste', 'use "Column=Field"'],
+      ['Webiste=NotAField__c', 'not a field of Account'],
+    ]) {
+      try {
+        await ImportMapping.run([...args, '--set', set]);
+        expect.fail('should throw');
+      } catch (e) {
+        expect((e as Error).message).to.include(error);
+        expect(process.exitCode).to.equal(2);
+      }
+    }
+    // A failed --set leaves the file alone.
+    expect(readFileSync(path, 'utf8')).to.equal(yaml);
+  });
+
+  it('guided: saving picks into the mapping in use keeps its comments', async () => {
+    const path = join(dir, 'klanten.mapping.yaml');
+    writeFileSync(path, '# onze afspraken\ncolumns:\n  Vestiging: ~  # niet nodig\nvalues:\n  Industry:\n    Bakkerij: Food & Beverage\n');
+    const prompt = scripted([
+      [/column "Webiste"/, accept],
+      [/^Save this mapping for next time/, yes],
+      [/^Open klanten\.checked\.xlsx now\?$/, no],
+    ]);
+    terminal(prompt);
+    await ImportCheck.run(['--file', join(dir, 'klanten.xlsx'), '--sobject', 'Account', '--target-org', testOrg.username, '--mapping', path, '--interactive']);
+    expect(prompt.left()).to.equal(0);
+    expect(readFileSync(path, 'utf8')).to.equal('# onze afspraken\ncolumns:\n  Vestiging: ~ # niet nodig\n  Webiste: Website\nvalues:\n  Industry:\n    Bakkerij: Food & Beverage\n');
+  });
+
+  it('yes/no questions follow --lang', async () => {
+    const prompt = scripted([
+      [/^In welk veld moet kolom "Webiste"/, accept],
+      [/^Deze mapping bewaren/, no],
+      [/^klanten\.checked\.xlsx nu openen\?$/, no],
+    ]);
+    terminal(prompt);
+    await ImportCheck.run(['--file', join(dir, 'klanten.xlsx'), '--sobject', 'Account', '--target-org', testOrg.username, '--interactive', '--lang', 'nl']);
+    expect(prompt.asked.filter((q) => q.kind === 'confirm').map((q) => q.lang)).to.deep.equal(['nl', 'nl']);
+  });
+
+  it('help: file, object and org are not plainly required; the summary says when they are asked', () => {
+    for (const cmd of [ImportCheck, ImportMapping]) {
+      for (const name of ['file', 'sobject', 'target-org'] as const) {
+        expect(cmd.flags[name].required, `${cmd.name} --${name}`).not.to.equal(true);
+        expect(cmd.flags[name].summary).to.match(/In a terminal/);
+      }
     }
   });
 });

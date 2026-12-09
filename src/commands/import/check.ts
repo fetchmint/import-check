@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { basename, extname, join, dirname } from 'node:path';
 import { SfCommand, Flags } from '@salesforce/sf-plugins-core';
 import { SfError, StateAggregator, type Org } from '@salesforce/core';
@@ -6,14 +7,27 @@ import { checkSheet, type Result } from '../../core/check.js';
 import { readMappingFile, type Operation } from '../../core/mapping.js';
 import { message, title, type Lang } from '../../core/messages.js';
 import { connectionOrg } from '../../core/org.js';
-import { stats, writeChecked, writeClean, writeMapping, type Stats } from '../../core/output.js';
+import { stats, updateMapping, writeChecked, writeClean, writeMapping, type Stats } from '../../core/output.js';
+import { columnsJson, issuesJson, type ColumnJson, type IssuesJson } from '../../core/report.js';
 import { readSheet } from '../../core/read.js';
 import { resolveInputs, askRun, askSave, realEnv, rerunLines, type Env, type Run } from '../../guided/session.js';
-import { display } from '../../guided/steps.js';
+import { display, loadCommand } from '../../guided/steps.js';
 import { say } from '../../guided/texts.js';
 
-export type CheckResult = Stats & { file: string; sobject: string; operation: Operation; checkedFile: string; cleanFile: string; cleanRows: number };
+export type CheckResult = Stats &
+  IssuesJson & {
+    file: string;
+    sobject: string;
+    operation: Operation;
+    checkedFile: string;
+    cleanFile: string;
+    cleanRows: number;
+    columns: ColumnJson[];
+    /** The command that loads the clean CSV; absent when no row is clean. The tool never runs it. */
+    nextCommand?: string;
+  };
 
+/** The flags as parsed without a terminal: file, object and org are required, and a missing one is an error. */
 export const orgFlags = {
   file: Flags.file({ char: 'f', summary: 'Excel (.xlsx) or CSV file to check.', required: true, exists: true }),
   sobject: Flags.string({ char: 's', summary: 'API name of the object to import into, for example Account.', required: true }),
@@ -21,12 +35,17 @@ export const orgFlags = {
   sheet: Flags.string({ summary: 'Worksheet to read (default: the first one).' }),
 };
 
-/** In a terminal, file, object and org may be left out: guided mode asks for them. */
+const ASKED = ' In a terminal it is asked for when missing; otherwise it is required.';
+
+/** In a terminal, file, object and org may be left out: guided mode asks for them. Help shows these. */
 export const guidedOrgFlags = {
   ...orgFlags,
-  file: Flags.file({ char: 'f', summary: orgFlags.file.summary, exists: true }),
-  sobject: Flags.string({ char: 's', summary: orgFlags.sobject.summary }),
-  'target-org': Flags.optionalOrg(),
+  file: Flags.file({ char: 'f', summary: orgFlags.file.summary + ASKED, exists: true }),
+  sobject: Flags.string({ char: 's', summary: orgFlags.sobject.summary + ASKED }),
+  'target-org': Flags.optionalOrg({
+    summary:
+      'Username or alias of the org. In a terminal you pick it from a list when this flag is missing; otherwise the default org (target-org config) is used, and without one this flag is required.',
+  }),
 };
 
 export const interactiveFlag = Flags.boolean({
@@ -44,14 +63,14 @@ export async function orgName(org: Org): Promise<string> {
 
 export const outputPath = (file: string, suffix: string): string => join(dirname(file), basename(file, extname(file)) + suffix);
 
-const checkFlags = {
-  ...orgFlags,
+const optionFlags = {
   operation: Flags.option({ summary: 'How the file will be loaded.', options: ['insert', 'update', 'upsert'] as const, default: 'insert' })(),
   'match-field': Flags.string({ summary: 'Field that identifies existing records: Id for update, an external ID for upsert.' }),
   mapping: Flags.file({ summary: 'Mapping file from "sf import mapping" (columns and value maps).', exists: true }),
   lang: Flags.option({ summary: 'Language of the messages in the checked file and of the questions.', options: ['en', 'nl', 'fr'] as const, default: 'en' })(),
   interactive: interactiveFlag,
 };
+const strictFlags = { ...orgFlags, ...optionFlags };
 
 export default class ImportCheck extends SfCommand<CheckResult> {
   public static readonly summary = 'Check an Excel or CSV file against an org before you import it.';
@@ -65,7 +84,8 @@ export default class ImportCheck extends SfCommand<CheckResult> {
     '<%= config.bin %> <%= command.id %> --file contacts.csv --sobject Contact --target-org uat --operation upsert --match-field Customer_Number__c --lang nl',
   ];
 
-  public static readonly flags = checkFlags;
+  /** As help shows them; without a terminal, run() parses the strict versions (file, object and org required). */
+  public static readonly flags = { ...guidedOrgFlags, ...optionFlags };
 
   /** Replaced in tests. */
   public static env: Env = realEnv;
@@ -76,9 +96,12 @@ export default class ImportCheck extends SfCommand<CheckResult> {
     const env = ImportCheck.env;
     const interactive = env.canPrompt(this.jsonEnabled());
     // Without a terminal, parse exactly as before: missing flags are errors (exit 2), nothing is asked.
-    const { flags, metadata } = interactive
-      ? await this.parse({ flags: { ...checkFlags, ...guidedOrgFlags }, baseFlags: ImportCheck.baseFlags, enableJsonFlag: true, strict: true })
-      : await this.parse(ImportCheck);
+    const { flags, metadata } = await this.parse({
+      flags: interactive ? ImportCheck.flags : strictFlags,
+      baseFlags: ImportCheck.baseFlags,
+      enableJsonFlag: true,
+      strict: true,
+    });
     const lang: Lang = flags.lang;
     this.lang = lang;
     if (flags.interactive && !interactive) this.warn('--interactive needs a terminal, so no questions are asked.');
@@ -116,24 +139,54 @@ export default class ImportCheck extends SfCommand<CheckResult> {
     const name = await orgName(org);
     await writeChecked(result, checkedFile, lang, { file: basename(file), org: name, now: new Date() });
     const cleanRows = await writeClean(result, cleanFile);
-    if (run.save) await writeMapping(result, run.save, basename(file), mapping?.values);
+    if (run.save) await saveMapping(result, run, inputs.mapping, basename(file));
     this.spinner.stop();
 
     const s = stats(result);
     // Guided mode resolved the file to a full path; show paths the way the user sees the folder.
     const shown = (path: string): string => (guided ? display(path, cwd) : path);
     this.printSummary(basename(file), result, s, lang, name, shown(checkedFile), shown(cleanFile), cleanRows);
+    const nextCommand = this.printNext(result, shown(cleanFile), name, cleanRows);
     if (picker) {
       this.log('');
       for (const line of rerunLines(lang, cwd, { ...inputs, sobject: result.describe.name, org: name }, run)) this.log(line);
+      await this.offerOpen(env, lang, checkedFile, display(checkedFile, cwd));
     }
     if (s.errors > 0) process.exitCode = 1;
-    return { file, sobject: result.describe.name, operation, ...s, checkedFile, cleanFile, cleanRows };
+    return {
+      file,
+      sobject: result.describe.name,
+      operation,
+      ...s,
+      checkedFile,
+      cleanFile,
+      cleanRows,
+      columns: columnsJson(result.columns),
+      ...issuesJson(result),
+      ...(nextCommand ? { nextCommand } : {}),
+    };
   }
 
   /** Usage and connection problems exit with 2; exit code 1 is reserved for "errors found in the file". */
   public async catch(error: Error & { exitCode?: number }): Promise<never> {
     return super.catch(guidedError(error, this.lang));
+  }
+
+  /** End of a run with questions: offer to open the checked workbook with the default app. */
+  private async offerOpen(env: Env, lang: Lang, path: string, shown: string): Promise<void> {
+    this.log('');
+    if (!(await env.prompt.confirm({ message: say('openChecked', lang, { file: shown }), default: true, lang }))) return;
+    await env.open(path).catch(() => this.warn(say('cantOpen', lang, { file: shown })));
+  }
+
+  /** The command that loads the clean CSV, printed (never run); undefined when no row is clean. */
+  private printNext(result: Result, cleanFile: string, org: string, cleanRows: number): string | undefined {
+    if (!cleanRows) return undefined;
+    const command = loadCommand({ operation: result.operation, sobject: result.describe.name, file: cleanFile, org, matchField: result.matchField });
+    this.log('');
+    this.log(`To load the ${cleanRows} clean rows (Import Check never loads anything itself):`);
+    this.log(`  ${command}`);
+    return command;
   }
 
   private printSummary(file: string, result: Result, s: Stats, lang: Lang, org: string, checked: string, clean: string, cleanRows: number): void {
@@ -163,6 +216,12 @@ export default class ImportCheck extends SfCommand<CheckResult> {
     this.log(`Wrote ${checked}`);
     this.log(`      ${clean} (${cleanRows} rows ready to load)`);
   }
+}
+
+/** Save the column picks: in place (keeping comments) when it is the mapping file in use, else as a new file. */
+async function saveMapping(result: Result, run: Run, used: string | undefined, fileName: string): Promise<void> {
+  if (run.save === used && existsSync(run.save!)) await updateMapping(result, run.save!, run.picks);
+  else await writeMapping(result, run.save!, fileName, run.mapping?.values);
 }
 
 /** Exit code 2 for every failure; Ctrl+C during a question just says "Cancelled." */

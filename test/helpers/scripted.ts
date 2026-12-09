@@ -1,6 +1,6 @@
 import type { Choice, Prompter } from '../../src/guided/prompter.js';
 
-export type Question = { kind: 'select' | 'search' | 'input' | 'confirm'; message: string; choices: Array<Choice<unknown>>; default?: unknown };
+export type Question = { kind: 'select' | 'search' | 'input' | 'confirm'; message: string; choices: Array<Choice<unknown>>; default?: unknown; lang?: string };
 type Answer = (q: Question & { validate?: (s: string) => true | string }) => unknown;
 
 /** A Prompter that answers from a script: each step checks the question and returns an answer. */

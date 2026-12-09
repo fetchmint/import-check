@@ -5,6 +5,7 @@ import type { MappingFile } from '../core/mapping.js';
 import type { Lang } from '../core/messages.js';
 import type { OrgClient } from '../core/org.js';
 import { sheetNames, type Sheet } from '../core/read.js';
+import { openFile } from './open.js';
 import { inquirerPrompter, canPrompt, type Prompter } from './prompter.js';
 import { listObjects, listOrgs } from './sf.js';
 import {
@@ -34,6 +35,8 @@ export type Env = {
   cwd: () => string;
   listOrgs: () => Promise<OrgEntry[]>;
   listObjects: (org: Org) => Promise<ObjectEntry[]>;
+  /** Open a file with the default app (the checked workbook at the end of a guided run). */
+  open: (path: string) => Promise<void>;
 };
 
 export const realEnv: Env = {
@@ -42,6 +45,7 @@ export const realEnv: Env = {
   cwd: () => process.cwd(),
   listOrgs,
   listObjects: (org) => listObjects(org.getConnection()),
+  open: openFile,
 };
 
 export type Given = {
@@ -112,8 +116,8 @@ export async function askRun(
 /** "Save this mapping?" Returns the path to write, if yes. An existing file is replaced only after a second yes. */
 export async function askSave({ prompt, lang }: Ask, mappingFile: string, used: string | undefined, cwd: string): Promise<string | undefined> {
   const file = display(mappingFile, cwd);
-  if (!(await prompt.confirm({ message: say('saveMapping', lang, { file }), default: true }))) return undefined;
-  if (used !== mappingFile && existsSync(mappingFile) && !(await prompt.confirm({ message: say('replaceMapping', lang, { file }), default: false }))) {
+  if (!(await prompt.confirm({ message: say('saveMapping', lang, { file }), default: true, lang }))) return undefined;
+  if (used !== mappingFile && existsSync(mappingFile) && !(await prompt.confirm({ message: say('replaceMapping', lang, { file }), default: false, lang }))) {
     return undefined;
   }
   return mappingFile;

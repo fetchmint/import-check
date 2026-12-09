@@ -60,7 +60,7 @@ export async function pickSheet({ prompt, lang }: Ask, names: string[]): Promise
 /** If the file has a saved mapping next to it, offer to use it. */
 export async function offerMapping({ prompt, lang }: Ask, mappingFile: string, cwd: string): Promise<string | undefined> {
   if (!existsSync(mappingFile)) return undefined;
-  return (await prompt.confirm({ message: say('useMapping', lang, { file: display(mappingFile, cwd) }), default: true })) ? mappingFile : undefined;
+  return (await prompt.confirm({ message: say('useMapping', lang, { file: display(mappingFile, cwd) }), default: true, lang })) ? mappingFile : undefined;
 }
 
 export const noOrgsError = (lang: Lang): SfError => new SfError(say('noOrgs', lang), 'NoOrgsError', undefined, 2);
@@ -196,6 +196,22 @@ export function commandLine(command: string, flags: Array<[string, string | bool
     if (value !== true) parts.push(quoteArg(value));
   }
   return parts.join(' ');
+}
+
+/**
+ * The Salesforce CLI command that loads a clean CSV with Bulk API 2.0. The clean CSV always uses LF line endings,
+ * so --line-ending LF is passed (the CLI assumes CRLF on Windows).
+ */
+export function loadCommand(args: { operation: Operation; sobject: string; file: string; org: string; matchField?: string }): string {
+  const verb = { insert: 'data import bulk', update: 'data update bulk', upsert: 'data upsert bulk' }[args.operation];
+  return commandLine(verb, [
+    ['file', args.file],
+    ['sobject', args.sobject],
+    ['target-org', args.org],
+    ['external-id', args.operation === 'upsert' ? args.matchField : undefined],
+    ['line-ending', 'LF'],
+    ['wait', '10'],
+  ]);
 }
 
 export const isXlsx = (file: string): boolean => extname(file).toLowerCase() === '.xlsx';

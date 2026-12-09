@@ -14,8 +14,10 @@ import {
   pickObject,
   pickOrg,
   pickSheet,
+  loadCommand,
   quoteArg,
 } from '../../src/guided/steps.js';
+import { openCommand } from '../../src/guided/open.js';
 import { fixtureOrg } from '../helpers/fixture-org.js';
 import { accept, pick, scripted, type, yes } from '../helpers/scripted.js';
 
@@ -205,5 +207,24 @@ describe('guided mode: when to ask', () => {
   it('pastes back the answer the script gave (helper sanity check)', async () => {
     const prompt = scripted([[/x/, yes]]);
     expect(await prompt.confirm({ message: 'x' })).to.equal(true);
+  });
+
+  it('prints the bulk load command that matches the operation', () => {
+    const base = { sobject: 'Account', file: 'klanten.clean.csv', org: 'klant uat' };
+    expect(loadCommand({ ...base, operation: 'insert' })).to.equal(
+      'sf data import bulk --file klanten.clean.csv --sobject Account --target-org "klant uat" --line-ending LF --wait 10'
+    );
+    expect(loadCommand({ ...base, operation: 'update', matchField: 'Id' })).to.equal(
+      'sf data update bulk --file klanten.clean.csv --sobject Account --target-org "klant uat" --line-ending LF --wait 10'
+    );
+    expect(loadCommand({ ...base, operation: 'upsert', matchField: 'Customer_Number__c' })).to.equal(
+      'sf data upsert bulk --file klanten.clean.csv --sobject Account --target-org "klant uat" --external-id Customer_Number__c --line-ending LF --wait 10'
+    );
+  });
+
+  it('opens files with the default app of each OS', () => {
+    expect(openCommand('/tmp/a b.xlsx', 'darwin')).to.deep.equal(['open', ['/tmp/a b.xlsx']]);
+    expect(openCommand('C:\\data\\a b.xlsx', 'win32')).to.deep.equal(['explorer.exe', ['C:\\data\\a b.xlsx']]);
+    expect(openCommand('/tmp/a.xlsx', 'linux')).to.deep.equal(['xdg-open', ['/tmp/a.xlsx']]);
   });
 });

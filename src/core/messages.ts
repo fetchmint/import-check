@@ -418,6 +418,11 @@ export const LABELS = {
   required: { en: 'Required', nl: 'Verplicht', fr: 'Obligatoire' },
   allowed: { en: 'Allowed values', nl: 'Toegelaten waarden', fr: 'Valeurs autorisées' },
   yes: { en: 'yes', nl: 'ja', fr: 'oui' },
+  otherFields: {
+    en: 'Other fields you can fill (add a column with the field name or label)',
+    nl: 'Andere velden die je kan invullen (voeg een kolom toe met de veldnaam of het label)',
+    fr: 'Autres champs que vous pouvez remplir (ajoutez une colonne avec le nom ou le libellé du champ)',
+  },
   notChecked: {
     en: 'Not checked: validation rules, flows and triggers. They only run when records are saved.',
     nl: 'Niet gecontroleerd: validatieregels, flows en triggers. Die lopen pas bij het opslaan.',

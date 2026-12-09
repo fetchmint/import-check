@@ -4,6 +4,7 @@ import { mapColumns, type Column, type MappingFile, type Operation } from './map
 import { FileError, type Cell, type Sheet } from './read.js';
 import { cellText, closest, convert, isValidId, norm, type Converted } from './values.js';
 import { checkDuplicates, resolveLookups } from './lookups.js';
+import { importable, requiredFields } from './fields.js';
 
 export type Issue = {
   check: CheckId;
@@ -103,7 +104,7 @@ export async function checkSheet(sheet: Sheet, org: OrgClient, opts: Options): P
     issues,
     values,
     rowStatus,
-    allowed: allowedByField(describe, columns, picklists[defaultRt]),
+    allowed: allowedByField(describe, picklists[defaultRt]),
     required: new Set(requiredFields(describe).map((f) => f.name)),
   };
 }
@@ -144,11 +145,10 @@ async function loadPicklists(org: OrgClient, sobject: string, recordTypes: Set<s
 }
 
 /** Allowed values per mapped field, for the Fields tab: picklist values, record type names, country names. */
-function allowedByField(describe: Describe, columns: Column[], pv: PicklistValues | undefined): Record<string, string[]> {
+/** Allowed values per field (picklists, record types, countries), for the Fields tab. */
+function allowedByField(describe: Describe, pv: PicklistValues | undefined): Record<string, string[]> {
   const allowed: Record<string, string[]> = {};
-  for (const c of columns) {
-    const f = c.field;
-    if (c.status !== 'mapped' || !f) continue;
+  for (const f of describe.fields.filter(importable)) {
     const country = countryCodeField(describe, f);
     if (f.type === 'picklist' || f.type === 'multipicklist') allowed[f.name] = allowedValues(f, pv);
     else if (f.name === 'RecordTypeId') allowed[f.name] = describe.recordTypeInfos.filter((i) => !i.master && i.active && i.available).map((i) => i.name);
@@ -290,10 +290,6 @@ export function checkCountry(text: string, codeField: Field): Converted {
     countries.find((v) => COUNTRY_ALIASES[v.value]?.includes(p));
   if (hit) return { value: hit.value, finding: { check: 'fix.country', params: { from: text, to: `${hit.label} (${hit.value})` } } };
   return { value: null, finding: { check: 'country.invalid', params: { value: text } } };
-}
-
-export function requiredFields(describe: Describe): Field[] {
-  return describe.fields.filter((f) => f.createable && !f.nillable && !f.defaultedOnCreate && f.type !== 'boolean');
 }
 
 /** Required fields on insert (and on upsert for rows that will be inserted); the match field on update/upsert. */

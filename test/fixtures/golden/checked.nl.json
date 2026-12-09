@@ -613,6 +613,418 @@
       {
         "cell": "F9",
         "value": ""
+      },
+      {
+        "cell": "A11",
+        "value": "Andere velden die je kan invullen (voeg een kolom toe met de veldnaam of het label)"
+      },
+      {
+        "cell": "A12",
+        "value": ""
+      },
+      {
+        "cell": "B12",
+        "value": "Description"
+      },
+      {
+        "cell": "C12",
+        "value": "Account Description"
+      },
+      {
+        "cell": "D12",
+        "value": "textarea(32000)"
+      },
+      {
+        "cell": "E12",
+        "value": ""
+      },
+      {
+        "cell": "F12",
+        "value": ""
+      },
+      {
+        "cell": "A13",
+        "value": ""
+      },
+      {
+        "cell": "B13",
+        "value": "Phone"
+      },
+      {
+        "cell": "C13",
+        "value": "Account Phone"
+      },
+      {
+        "cell": "D13",
+        "value": "phone(40)"
+      },
+      {
+        "cell": "E13",
+        "value": ""
+      },
+      {
+        "cell": "F13",
+        "value": ""
+      },
+      {
+        "cell": "A14",
+        "value": ""
+      },
+      {
+        "cell": "B14",
+        "value": "Site"
+      },
+      {
+        "cell": "C14",
+        "value": "Account Site"
+      },
+      {
+        "cell": "D14",
+        "value": "string(80)"
+      },
+      {
+        "cell": "E14",
+        "value": ""
+      },
+      {
+        "cell": "F14",
+        "value": ""
+      },
+      {
+        "cell": "A15",
+        "value": ""
+      },
+      {
+        "cell": "B15",
+        "value": "Type"
+      },
+      {
+        "cell": "C15",
+        "value": "Account Type"
+      },
+      {
+        "cell": "D15",
+        "value": "picklist"
+      },
+      {
+        "cell": "E15",
+        "value": ""
+      },
+      {
+        "cell": "F15",
+        "value": "Prospect, Customer - Direct, Customer - Channel, Channel Partner / Reseller, Other"
+      },
+      {
+        "cell": "A16",
+        "value": ""
+      },
+      {
+        "cell": "B16",
+        "value": "General_Email__c"
+      },
+      {
+        "cell": "C16",
+        "value": "Algemeen e-mailadres"
+      },
+      {
+        "cell": "D16",
+        "value": "email(80)"
+      },
+      {
+        "cell": "E16",
+        "value": ""
+      },
+      {
+        "cell": "F16",
+        "value": ""
+      },
+      {
+        "cell": "A17",
+        "value": ""
+      },
+      {
+        "cell": "B17",
+        "value": "AnnualRevenue"
+      },
+      {
+        "cell": "C17",
+        "value": "Annual Revenue"
+      },
+      {
+        "cell": "D17",
+        "value": "currency(18,0)"
+      },
+      {
+        "cell": "E17",
+        "value": ""
+      },
+      {
+        "cell": "F17",
+        "value": ""
+      },
+      {
+        "cell": "A18",
+        "value": ""
+      },
+      {
+        "cell": "B18",
+        "value": "BillingCity"
+      },
+      {
+        "cell": "C18",
+        "value": "Billing City"
+      },
+      {
+        "cell": "D18",
+        "value": "string(40)"
+      },
+      {
+        "cell": "E18",
+        "value": ""
+      },
+      {
+        "cell": "F18",
+        "value": ""
+      },
+      {
+        "cell": "A19",
+        "value": ""
+      },
+      {
+        "cell": "B19",
+        "value": "BillingStreet"
+      },
+      {
+        "cell": "C19",
+        "value": "Billing Street"
+      },
+      {
+        "cell": "D19",
+        "value": "textarea(255)"
+      },
+      {
+        "cell": "E19",
+        "value": ""
+      },
+      {
+        "cell": "F19",
+        "value": ""
+      },
+      {
+        "cell": "A20",
+        "value": ""
+      },
+      {
+        "cell": "B20",
+        "value": "BillingPostalCode"
+      },
+      {
+        "cell": "C20",
+        "value": "Billing Zip/Postal Code"
+      },
+      {
+        "cell": "D20",
+        "value": "string(20)"
+      },
+      {
+        "cell": "E20",
+        "value": ""
+      },
+      {
+        "cell": "F20",
+        "value": ""
+      },
+      {
+        "cell": "A21",
+        "value": ""
+      },
+      {
+        "cell": "B21",
+        "value": "NumberOfEmployees"
+      },
+      {
+        "cell": "C21",
+        "value": "Employees"
+      },
+      {
+        "cell": "D21",
+        "value": "int"
+      },
+      {
+        "cell": "E21",
+        "value": ""
+      },
+      {
+        "cell": "F21",
+        "value": ""
+      },
+      {
+        "cell": "A22",
+        "value": ""
+      },
+      {
+        "cell": "B22",
+        "value": "Industry"
+      },
+      {
+        "cell": "C22",
+        "value": "Industry"
+      },
+      {
+        "cell": "D22",
+        "value": "picklist"
+      },
+      {
+        "cell": "E22",
+        "value": ""
+      },
+      {
+        "cell": "F22",
+        "value": "Agriculture, Construction, Food & Beverage, Hospitality, Manufacturing, Retail, Transportation, Other"
+      },
+      {
+        "cell": "A23",
+        "value": ""
+      },
+      {
+        "cell": "B23",
+        "value": "Customer_Number__c"
+      },
+      {
+        "cell": "C23",
+        "value": "Klantnummer"
+      },
+      {
+        "cell": "D23",
+        "value": "string(20)"
+      },
+      {
+        "cell": "E23",
+        "value": ""
+      },
+      {
+        "cell": "F23",
+        "value": ""
+      },
+      {
+        "cell": "A24",
+        "value": ""
+      },
+      {
+        "cell": "B24",
+        "value": "OwnerId"
+      },
+      {
+        "cell": "C24",
+        "value": "Owner ID"
+      },
+      {
+        "cell": "D24",
+        "value": "Lookup(User)"
+      },
+      {
+        "cell": "E24",
+        "value": ""
+      },
+      {
+        "cell": "F24",
+        "value": ""
+      },
+      {
+        "cell": "A25",
+        "value": ""
+      },
+      {
+        "cell": "B25",
+        "value": "ShippingCity"
+      },
+      {
+        "cell": "C25",
+        "value": "Shipping City"
+      },
+      {
+        "cell": "D25",
+        "value": "string(40)"
+      },
+      {
+        "cell": "E25",
+        "value": ""
+      },
+      {
+        "cell": "F25",
+        "value": ""
+      },
+      {
+        "cell": "A26",
+        "value": ""
+      },
+      {
+        "cell": "B26",
+        "value": "ShippingCountry"
+      },
+      {
+        "cell": "C26",
+        "value": "Shipping Country"
+      },
+      {
+        "cell": "D26",
+        "value": "string(80)"
+      },
+      {
+        "cell": "E26",
+        "value": ""
+      },
+      {
+        "cell": "F26",
+        "value": "Austria, Belgium, Denmark, France, Germany, Ireland, Italy, Luxembourg, Netherlands, Poland, Portugal, Spain, Switzerland, United Kingdom, United States"
+      },
+      {
+        "cell": "A27",
+        "value": ""
+      },
+      {
+        "cell": "B27",
+        "value": "ShippingCountryCode"
+      },
+      {
+        "cell": "C27",
+        "value": "Shipping Country Code"
+      },
+      {
+        "cell": "D27",
+        "value": "picklist"
+      },
+      {
+        "cell": "E27",
+        "value": ""
+      },
+      {
+        "cell": "F27",
+        "value": "AT, BE, DK, FR, DE, IE, IT, LU, NL, PL, PT, ES, CH, GB, US"
+      },
+      {
+        "cell": "A28",
+        "value": ""
+      },
+      {
+        "cell": "B28",
+        "value": "Website"
+      },
+      {
+        "cell": "C28",
+        "value": "Website"
+      },
+      {
+        "cell": "D28",
+        "value": "url(255)"
+      },
+      {
+        "cell": "E28",
+        "value": ""
+      },
+      {
+        "cell": "F28",
+        "value": ""
       }
     ]
   }

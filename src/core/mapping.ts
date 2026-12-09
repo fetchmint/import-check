@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { parse, stringify } from 'yaml';
 import type { Describe, Field } from './org.js';
-import { closest, norm } from './values.js';
+import { editDistance, norm } from './values.js';
 import { FileError } from './read.js';
+import { importable, isWritable, requiredFields, typeLabel, writableFields, type Operation } from './fields.js';
 
-export type Operation = 'insert' | 'update' | 'upsert';
+export { isWritable, type Operation } from './fields.js';
 
 export type Column = {
   index: number;
@@ -91,8 +92,6 @@ const SYNONYMS: Record<string, string[]> = {
   departement: ['Department'],
 };
 
-const COMPOUND = new Set(['address', 'location']);
-
 /** Names a column header could use for this field, normalised. */
 function namesOf(f: Field): string[] {
   const names = [f.name, f.label];
@@ -103,11 +102,167 @@ function namesOf(f: Field): string[] {
   return names.map(norm);
 }
 
-export function isWritable(f: Field, operation: Operation): boolean {
-  if (operation === 'insert') return f.createable;
-  if (operation === 'update') return f.updateable;
-  return f.createable || f.updateable;
+/**
+ * Dutch and French words in headers, translated to the English words Salesforce labels use. Only used for
+ * suggestions: "Lead bron" -> "Lead Source", "Telefoon kantoor" -> "Business Phone".
+ */
+const WORDS: Record<string, string[]> = {
+  bron: ['source'],
+  herkomst: ['source'],
+  origine: ['source'],
+  kantoor: ['business', 'office'],
+  bureau: ['business', 'office'],
+  werk: ['business', 'work'],
+  telefoon: ['phone'],
+  telefoonnummer: ['phone'],
+  tel: ['phone'],
+  telephone: ['phone'],
+  gsm: ['mobile phone'],
+  mobiel: ['mobile'],
+  portable: ['mobile'],
+  naam: ['name'],
+  nom: ['name', 'last name'],
+  voornaam: ['first name'],
+  prenom: ['first name'],
+  achternaam: ['last name'],
+  familienaam: ['last name'],
+  piste: ['lead'],
+  prospect: ['lead'],
+  klant: ['customer', 'account'],
+  client: ['customer', 'account'],
+  bedrijf: ['company', 'account'],
+  firma: ['company', 'account'],
+  societe: ['company', 'account'],
+  entreprise: ['company', 'account'],
+  datum: ['date'],
+  geboorte: ['birth'],
+  naissance: ['birth'],
+  nummer: ['number'],
+  nr: ['number'],
+  numero: ['number'],
+  adres: ['address', 'street'],
+  adresse: ['address', 'street'],
+  straat: ['street'],
+  rue: ['street'],
+  postcode: ['postal code'],
+  stad: ['city'],
+  gemeente: ['city'],
+  plaats: ['city'],
+  ville: ['city'],
+  land: ['country'],
+  pays: ['country'],
+  provincie: ['state', 'province'],
+  facturatie: ['billing'],
+  facturation: ['billing'],
+  levering: ['shipping'],
+  livraison: ['shipping'],
+  beschrijving: ['description'],
+  omschrijving: ['description'],
+  eigenaar: ['owner'],
+  proprietaire: ['owner'],
+  functie: ['title'],
+  fonction: ['title'],
+  afdeling: ['department'],
+  departement: ['department'],
+  soort: ['type'],
+  sector: ['industry'],
+  secteur: ['industry'],
+  omzet: ['revenue'],
+  jaarlijks: ['annual'],
+  annuel: ['annual'],
+  werknemers: ['employees'],
+  employes: ['employees'],
+  personeel: ['employees'],
+  courriel: ['email'],
+  mail: ['email'],
+  statut: ['status'],
+  aanspreking: ['salutation'],
+  civilite: ['salutation'],
+};
+
+/** Filler words that carry no meaning for matching. */
+const STOP = new Set(['de', 'het', 'een', 'van', 'en', 'le', 'la', 'les', 'du', 'des', 'et', 'of', 'the', 'and', 'a']);
+
+/** Typos allowed for a name of this length: none for very short names, at most three. */
+const maxTypos = (len: number): number => (len < 4 ? 0 : len < 6 ? 1 : len < 9 ? 2 : 3);
+
+const wordsOf = (s: string): string[] =>
+  s
+    .split(/[\s_/()&+.,;:-]+/)
+    .map(norm)
+    .filter((w) => w && !STOP.has(w));
+
+/** Everything a header can be compared against: per field, its names (normalised) and label words. */
+type FieldIndex = { fields: Field[]; byName: Map<string, Field>; candidates: Array<{ field: Field; names: string[]; words: Set<string> }> };
+
+function indexFields(describe: Describe, operation: Operation): FieldIndex {
+  const fields = describe.fields.filter(importable);
+  const byName = new Map<string, Field>();
+  // Priority: API names, then labels and relationship names, then built-in synonyms.
+  for (const f of fields) byName.set(norm(f.name), f);
+  for (const f of fields) for (const n of namesOf(f)) if (!byName.has(n)) byName.set(n, f);
+  for (const [syn, targets] of Object.entries(SYNONYMS)) {
+    const f = targets.map((t) => fields.find((x) => x.name === t)).find(Boolean);
+    if (f && !byName.has(syn)) byName.set(syn, f);
+  }
+  const synonymsOf = (f: Field): string[] => Object.entries(SYNONYMS).flatMap(([syn, targets]) => (byName.get(syn) === f && targets.includes(f.name) ? [syn] : []));
+  const candidates = writableFields(describe, operation).map((field) => ({
+    field,
+    names: [...new Set([...namesOf(field), ...synonymsOf(field)])],
+    words: new Set(wordsOf(field.type === 'reference' ? field.label.replace(/ ID$/i, '') : field.label)),
+  }));
+  return { fields, byName, candidates };
 }
+
+/**
+ * Likely fields for a header that doesn't match exactly, best first. Catches typos ("Emial", a swap counts as one
+ * typo), Dutch and French words ("Lead bron", "Telefoon kantoor") and single known words in a longer header.
+ * These are suggestions only: a fuzzy match is never mapped automatically.
+ */
+export function suggestFields(header: string, describe: Describe, operation: Operation, exclude: Set<string> = new Set()): Field[] {
+  return suggestFrom(header, indexFields(describe, operation), exclude);
+}
+
+function suggestFrom(header: string, index: FieldIndex, exclude: Set<string>): Field[] {
+  const words = wordsOf(header);
+  // Each header word stands for itself or one of its translations (which can be several words, like "first name").
+  const options = words.map((w) => [w, ...(WORDS[w] ?? [])].map((o) => o.split(' ')));
+  let phrases = [''];
+  for (const opts of options) phrases = phrases.flatMap((p) => opts.map((o) => p + o.join(''))).slice(0, 64);
+  phrases = [...new Set([norm(header), ...phrases])].filter(Boolean);
+
+  const score = new Map<Field, number>();
+  const offer = (f: Field, s: number): void => {
+    if (!exclude.has(f.name) && s < (score.get(f) ?? Infinity)) score.set(f, s);
+  };
+  for (const c of index.candidates) {
+    // The whole header, or its translation, is the field's name or label with a few typos.
+    for (const p of phrases) {
+      for (const n of c.names) {
+        const d = editDistance(p, n);
+        if (d <= maxTypos(Math.min(p.length, n.length))) offer(c.field, d / Math.max(p.length, 1));
+      }
+    }
+    // Same words in another order: "Telefoon kantoor" -> phone business -> "Business Phone".
+    if (c.words.size && words.length) {
+      const covers = options.map((o) => o.flat().filter((w) => c.words.has(w)));
+      const covered = new Set(covers.flat());
+      if (covers.every((x) => x.length) && [...c.words].every((w) => covered.has(w))) offer(c.field, 0.1);
+    }
+  }
+  // One word of the header is a field name or a known synonym: "Telefoon kantoor" -> Phone.
+  if (words.length > 1) {
+    for (const opts of options) {
+      for (const o of opts) {
+        const f = index.byName.get(o.join(''));
+        if (f && index.candidates.some((c) => c.field === f)) offer(f, 0.5);
+      }
+    }
+  }
+  return [...score.entries()].sort((a, b) => a[1] - b[1]).map(([f]) => f);
+}
+
+export const fieldTitle = (f: Field): string => `${f.label} (${f.name})`;
 
 /** Resolve a mapping target like "Website" or "Parent.Customer_Number__c" to a field. */
 function resolveTarget(target: string, describe: Describe): { field?: Field; matchBy?: string } {
@@ -130,43 +285,37 @@ export function mapColumns(
   matchField: string,
   mappingFile: MappingFile = {}
 ): Column[] {
-  const fields = describe.fields.filter((f) => !COMPOUND.has(f.type));
-  const byName = new Map<string, Field>();
-  // Priority: API names, then labels and relationship names, then built-in synonyms.
-  for (const f of fields) byName.set(norm(f.name), f);
-  for (const f of fields) for (const n of namesOf(f)) if (!byName.has(n)) byName.set(n, f);
-  for (const [syn, targets] of Object.entries(SYNONYMS)) {
-    const f = targets.map((t) => fields.find((x) => x.name === t)).find(Boolean);
-    if (f && !byName.has(syn)) byName.set(syn, f);
-  }
+  const index = indexFields(describe, operation);
   const fileColumns = Object.fromEntries(Object.entries(mappingFile.columns ?? {}).map(([k, v]) => [k.trim(), v]));
-  const writable = fields.filter((f) => isWritable(f, operation));
-  const suggestions = writable.flatMap((f) => [f.label, f.name]);
   const seen = new Map<string, string>();
 
-  return headers.map((header, index): Column => {
+  const columns = headers.map((header, i): Column => {
     let target: { field?: Field; matchBy?: string };
     if (Object.hasOwn(fileColumns, header)) {
       const t = fileColumns[header];
-      if (t === null || t === '') return { index, header, status: 'ignored' };
+      if (t === null || t === '') return { index: i, header, status: 'ignored' };
       target = resolveTarget(t, describe);
       if (!target.field) throw new FileError(`Mapping file: column "${header}" maps to "${t}", which is not a field of ${describe.name}.`);
     } else {
       target = resolveTarget(header, describe);
-      if (!target.field) target = { field: byName.get(norm(header)) };
+      if (!target.field) target = { field: index.byName.get(norm(header)) };
     }
     const { field, matchBy } = target;
-    if (!field) {
-      const s = closest(header, suggestions);
-      const f = s ? writable.find((x) => x.label === s || x.name === s) : undefined;
-      return { index, header, status: 'unknown', suggestion: f ? `${f.label} (${f.name})` : undefined };
-    }
-    if (field.name !== matchField && !isWritable(field, operation)) return { index, header, status: 'notWritable', field };
+    if (!field) return { index: i, header, status: 'unknown' };
+    if (field.name !== matchField && !isWritable(field, operation)) return { index: i, header, status: 'notWritable', field };
     const other = seen.get(field.name);
-    if (other !== undefined) return { index, header, status: 'duplicate', field, other };
+    if (other !== undefined) return { index: i, header, status: 'duplicate', field, other };
     seen.set(field.name, header);
-    return { index, header, status: 'mapped', field, matchBy };
+    return { index: i, header, status: 'mapped', field, matchBy };
   });
+  // Suggest only fields no other column maps to yet.
+  const used = new Set(seen.keys());
+  for (const c of columns) {
+    if (c.status !== 'unknown') continue;
+    const best = suggestFrom(c.header, index, used)[0];
+    if (best) c.suggestion = fieldTitle(best);
+  }
+  return columns;
 }
 
 export async function readMappingFile(path: string): Promise<MappingFile> {
@@ -185,7 +334,8 @@ export function mappingYaml(
   fileName: string,
   sobject: string,
   columns: Column[],
-  badValues: Record<string, Array<{ value: string; suggestion?: string }>>
+  badValues: Record<string, Array<{ value: string; suggestion?: string }>>,
+  describe?: Describe
 ): string {
   const q = (s: string): string => stringify(s).trim();
   const lines = [
@@ -215,5 +365,24 @@ export function mappingYaml(
     lines.push(`  ${field}:`);
     for (const v of values) lines.push(v.suggestion ? `    ${q(v.value)}: ${q(v.suggestion)}` : `    ${q(v.value)}: ""  # no close match; fill in`);
   }
+  if (describe) lines.push('', ...fieldList(describe));
   return lines.join('\n') + '\n';
+}
+
+/** What a lookup column can hold, besides a Salesforce ID. */
+function lookupHint(f: Field): string {
+  if (f.type !== 'reference' || f.referenceTo.length !== 1 || !f.relationshipName) return '';
+  if (f.referenceTo[0] === 'User') return ': username or email';
+  if (f.referenceTo[0] === 'RecordType') return ': record type name';
+  return `: name, or ${f.relationshipName}.<external ID field>`;
+}
+
+/** A commented reference list of every field a column can map to, so a person editing the file can pick one. */
+export function fieldList(describe: Describe): string[] {
+  const required = new Set(requiredFields(describe).map((f) => f.name));
+  const rows = writableFields(describe, 'upsert').map((f) => [f.name, f.label, required.has(f.name) ? 'yes' : '', typeLabel(f) + lookupHint(f)]);
+  const head = ['API name', 'Label', 'Required on insert', 'Type'];
+  const width = head.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i].length)));
+  const line = (r: string[]): string => `#   ${r.map((c, i) => c.padEnd(width[i])).join('  ')}`.trimEnd();
+  return [`# Fields of ${describe.name} you can map a column to:`, line(head), ...rows.map(line)];
 }

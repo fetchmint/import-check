@@ -4,6 +4,8 @@ import { stringify } from 'csv-stringify/sync';
 import { countryCodeField, type Issue, type Result } from './check.js';
 import { label, message, title, type CheckId, type Lang, type Severity } from './messages.js';
 import type { Field } from './org.js';
+import { mappingYaml } from './mapping.js';
+import { typeLabel, writableFields } from './fields.js';
 
 export type Problem = { check: CheckId; severity: Severity; count: number };
 
@@ -137,22 +139,26 @@ function writeSummary(ws: ExcelJS.Worksheet, result: Result, lang: Lang, info: R
   ws.addRow([label('notChecked', lang)]).font = { italic: true };
 }
 
-function typeLabel(f: Field): string {
-  if (f.type === 'reference') return `Lookup(${f.referenceTo.join(', ')})`;
-  if (['string', 'textarea', 'email', 'url', 'phone'].includes(f.type)) return `${f.type}(${f.length})`;
-  if (['double', 'currency', 'percent'].includes(f.type)) return `${f.type}(${f.precision},${f.scale})`;
-  return f.type;
-}
-
+/** Fields tab: the mapped columns first, then every other field the file could fill, as a reference list. */
 function writeFields(ws: ExcelJS.Worksheet, result: Result, lang: Lang): void {
   ws.columns = [{ width: 24 }, { width: 24 }, { width: 24 }, { width: 18 }, { width: 10 }, { width: 80 }];
+  ws.views = [{ state: 'frozen', ySplit: 1 }];
   ws.addRow(['column', 'field', 'label', 'type', 'required', 'allowed'].map((k) => label(k as Parameters<typeof label>[0], lang))).font = { bold: true };
+  const row = (column: string, f: Field, name = f.name): void => {
+    ws.addRow([column, name, f.label, typeLabel(f), result.required.has(f.name) ? label('yes', lang) : '', result.allowed[f.name]?.join(', ') ?? '']);
+  };
+  const mapped = new Set<string>();
   for (const c of result.columns) {
     if (c.status !== 'mapped' || !c.field) continue;
-    const f = c.field;
-    const allowed = result.allowed[f.name]?.join(', ') ?? '';
-    ws.addRow([c.header, c.matchBy ? `${f.name} (${c.matchBy})` : f.name, f.label, typeLabel(f), result.required.has(f.name) ? label('yes', lang) : '', allowed]);
+    mapped.add(c.field.name);
+    row(c.header, c.field, c.matchBy ? `${c.field.name} (${c.matchBy})` : c.field.name);
   }
+  // A mapped country column is loaded into its ...CountryCode field, so that one isn't "other".
+  const others = writableFields(result.describe, result.operation).filter((f) => !mapped.has(f.name) && !mapped.has(f.name.replace(/Code$/, '')));
+  if (!others.length) return;
+  ws.addRow([]);
+  ws.addRow([label('otherFields', lang)]).font = { bold: true, italic: true };
+  for (const f of others) row('', f);
 }
 
 /** UTF-8, comma-separated, API-name headers, fixes applied, lookups as IDs, only rows without errors. */
@@ -165,4 +171,28 @@ export async function writeClean(result: Result, path: string): Promise<number> 
   });
   await writeFile(path, stringify(records));
   return records.length - 1;
+}
+
+export type BadValues = Record<string, Array<{ value: string; suggestion?: string }>>;
+
+/** Picklist values the check rejected, per field, with the closest allowed value: the start of a value map. */
+export function badPicklistValues(result: Result): BadValues {
+  const bad: BadValues = {};
+  for (const i of result.issues) {
+    if (i.check !== 'picklist.invalid' || i.col === undefined) continue;
+    const field = result.columns[i.col].field!.name;
+    const list = (bad[field] ??= []);
+    if (!list.some((v) => v.value === i.params.value)) list.push({ value: String(i.params.value), suggestion: i.params.suggestion as string | undefined });
+  }
+  return bad;
+}
+
+/** Write a mapping file for this result, keeping the value maps of a mapping that was used. */
+export async function writeMapping(result: Result, path: string, fileName: string, values: Record<string, Record<string, string>> = {}): Promise<void> {
+  const bad = badPicklistValues(result);
+  for (const [field, map] of Object.entries(values)) {
+    const list = (bad[field] ??= []);
+    for (const [value, to] of Object.entries(map)) if (!list.some((v) => v.value === value)) list.push({ value, suggestion: to || undefined });
+  }
+  await writeFile(path, mappingYaml(fileName, result.describe.name, result.columns, bad, result.describe));
 }

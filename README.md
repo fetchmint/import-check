@@ -65,6 +65,8 @@ In the folder with the file, run:
 sf import check
 ```
 
+![sf import check asking for the file, the object and a field for an unmatched column](media/guided.gif)
+
 It asks for the file, the org, the object, and whether to insert, update, or upsert. For every column it can't match, it lists the fields to choose from, with suggestions first; type to search. It can save your choices as `<file>.mapping.yaml` and ends with the command line that repeats the run without questions. Questions follow `--lang`. `sf import mapping` asks the same way.
 
 With flags, for scripts and repeat runs:

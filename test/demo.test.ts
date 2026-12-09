@@ -2,27 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect } from 'chai';
 import { checkSheet } from '../src/core/check.js';
-import type { SfRecord } from '../src/core/org.js';
 import { readSheet } from '../src/core/read.js';
-import { to18 } from '../src/core/values.js';
-import { fixtureOrg } from './helpers/fixture-org.js';
+import { fixtureOrg, seededRecords } from './helpers/fixture-org.js';
 
 const DEMO = join(import.meta.dirname, '..', 'demo');
-
-type Seed = {
-  users: Array<{ FirstName: string; LastName: string; Email: string; active: boolean }>;
-  accounts: Array<Record<string, string> & { RecordType: string }>;
-};
-
-/** The org as demo/seed.mjs leaves it, with made-up IDs. */
-function seededRecords(): Record<string, SfRecord[]> {
-  const seed = JSON.parse(readFileSync(join(DEMO, 'seed-data.json'), 'utf8')) as Seed;
-  const id = (prefix: string, n: number): string => to18(`${prefix}000000${String(n).padStart(6, '0')}`);
-  return {
-    Account: seed.accounts.map((a, n) => ({ ...a, Id: id('001', n + 1) })),
-    User: seed.users.map((u, n) => ({ Id: id('005', n + 1), Username: `${u.Email}.demo`, Email: u.Email, Name: `${u.FirstName} ${u.LastName}`, IsActive: u.active })),
-  };
-}
 
 function expected(file: string): string[] {
   return readFileSync(join(DEMO, 'EXPECTED.md'), 'utf8')

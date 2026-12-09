@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Describe, OrgClient, PicklistValues, SfRecord } from '../../src/core/org.js';
+import { to18 } from '../../src/core/values.js';
 
 export const FIXTURES = join(import.meta.dirname, '..', 'fixtures', 'org');
+export const DEMO = join(import.meta.dirname, '..', '..', 'demo');
 
 const json = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
 
@@ -32,5 +34,20 @@ export function fixtureOrg(records: Record<string, SfRecord[]> = json(join(FIXTU
         })
       );
     },
+  };
+}
+
+type Seed = {
+  users: Array<{ FirstName: string; LastName: string; Email: string; active: boolean }>;
+  accounts: Array<Record<string, string> & { RecordType: string }>;
+};
+
+/** The org as demo/seed.mjs leaves it, with made-up IDs. */
+export function seededRecords(): Record<string, SfRecord[]> {
+  const seed = JSON.parse(readFileSync(join(DEMO, 'seed-data.json'), 'utf8')) as Seed;
+  const id = (prefix: string, n: number): string => to18(`${prefix}000000${String(n).padStart(6, '0')}`);
+  return {
+    Account: seed.accounts.map((a, n) => ({ ...a, Id: id('001', n + 1) })),
+    User: seed.users.map((u, n) => ({ Id: id('005', n + 1), Username: `${u.Email}.demo`, Email: u.Email, Name: `${u.FirstName} ${u.LastName}`, IsActive: u.active })),
   };
 }

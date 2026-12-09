@@ -1,10 +1,11 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import ExcelJS from 'exceljs';
 import { stringify } from 'csv-stringify/sync';
 import { countryCodeField, type Issue, type Result } from './check.js';
 import { label, message, title, type CheckId, type Lang, type Severity } from './messages.js';
 import type { Field } from './org.js';
-import { mappingYaml } from './mapping.js';
+import { mappingYaml, updateMappingYaml, type BadValues } from './mapping.js';
+export type { BadValues } from './mapping.js';
 import { typeLabel, writableFields } from './fields.js';
 
 export type Problem = { check: CheckId; severity: Severity; count: number };
@@ -173,8 +174,6 @@ export async function writeClean(result: Result, path: string): Promise<number> 
   return records.length - 1;
 }
 
-export type BadValues = Record<string, Array<{ value: string; suggestion?: string }>>;
-
 /** Picklist values the check rejected, per field, with the closest allowed value: the start of a value map. */
 export function badPicklistValues(result: Result): BadValues {
   const bad: BadValues = {};
@@ -195,4 +194,9 @@ export async function writeMapping(result: Result, path: string, fileName: strin
     for (const [value, to] of Object.entries(map)) if (!list.some((v) => v.value === value)) list.push({ value, suggestion: to || undefined });
   }
   await writeFile(path, mappingYaml(fileName, result.describe.name, result.columns, bad, result.describe));
+}
+
+/** Save column picks into a mapping file that already exists, keeping its comments and value maps; add new value maps. */
+export async function updateMapping(result: Result, path: string, picks: Record<string, string | null>): Promise<void> {
+  await writeFile(path, updateMappingYaml(await readFile(path, 'utf8'), picks, badPicklistValues(result)));
 }

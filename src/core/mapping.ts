@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { parse, stringify } from 'yaml';
+import { isMap, isScalar, parse, parseDocument, stringify, type Document, type YAMLMap } from 'yaml';
 import type { Describe, Field } from './org.js';
 import { editDistance, norm } from './values.js';
 import { FileError } from './read.js';
@@ -15,6 +15,8 @@ export type Column = {
   /** For `Relationship.ExternalIdField` columns: the field on the related object to match on. */
   matchBy?: string;
   suggestion?: string;
+  /** The field behind `suggestion`. */
+  suggested?: Field;
   /** For duplicates: the header of the column that already maps to the field. */
   other?: string;
 };
@@ -313,7 +315,10 @@ export function mapColumns(
   for (const c of columns) {
     if (c.status !== 'unknown') continue;
     const best = suggestFrom(c.header, index, used)[0];
-    if (best) c.suggestion = fieldTitle(best);
+    if (best) {
+      c.suggestion = fieldTitle(best);
+      c.suggested = best;
+    }
   }
   return columns;
 }
@@ -329,12 +334,66 @@ export async function readMappingFile(path: string): Promise<MappingFile> {
   return data;
 }
 
+export type BadValues = Record<string, Array<{ value: string; suggestion?: string }>>;
+
+/** The block map under a top-level key, created (or turned from `{}` into block style) when needed. */
+function blockMap(doc: Document, key: string): YAMLMap {
+  let map = doc.get(key);
+  if (!isMap(map)) {
+    map = doc.createNode({});
+    doc.set(key, map);
+  }
+  (map as YAMLMap).flow = false;
+  return map as YAMLMap;
+}
+
+const keyText = (key: unknown): string => String(isScalar(key) ? key.value : key).trim();
+
+/**
+ * Change an existing mapping file in place: set the field of some columns and add value maps for new picklist values.
+ * Everything else stays as it was, including hand-written comments (a comment on a changed column line goes, since it
+ * described the old target).
+ */
+export function updateMappingYaml(text: string, columns: Record<string, string | null>, values: BadValues = {}): string {
+  const doc = parseDocument(text);
+  if (doc.errors.length) throw new FileError(`Cannot read the mapping file: ${doc.errors[0].message}`);
+  if (Object.keys(columns).length) {
+    const map = blockMap(doc, 'columns');
+    for (const [header, target] of Object.entries(columns)) {
+      const pair = map.items.find((p) => keyText(p.key) === header.trim());
+      const node = doc.createNode(target);
+      if (pair) pair.value = node;
+      else map.add(doc.createPair(header, node));
+    }
+  }
+  for (const [field, list] of Object.entries(values)) {
+    const fresh = list.filter((v) => {
+      const existing = doc.getIn(['values', field]);
+      return !(isMap(existing) && existing.items.some((p) => keyText(p.key) === v.value.trim()));
+    });
+    if (!fresh.length) continue;
+    const valuesMap = blockMap(doc, 'values');
+    let fieldMap = valuesMap.get(field);
+    if (!isMap(fieldMap)) {
+      fieldMap = doc.createNode({});
+      valuesMap.set(field, fieldMap);
+    }
+    (fieldMap as YAMLMap).flow = false;
+    for (const v of fresh) {
+      const node = doc.createNode(v.suggestion ?? '');
+      if (!v.suggestion) node.comment = ' no close match; fill in';
+      (fieldMap as YAMLMap).add(doc.createPair(v.value, node));
+    }
+  }
+  return doc.toString({ nullStr: '~', lineWidth: 0 });
+}
+
 /** A commented, editable mapping file: matched columns, unknown columns, and value maps for picklist values that don't match. */
 export function mappingYaml(
   fileName: string,
   sobject: string,
   columns: Column[],
-  badValues: Record<string, Array<{ value: string; suggestion?: string }>>,
+  badValues: BadValues,
   describe?: Describe
 ): string {
   const q = (s: string): string => stringify(s).trim();

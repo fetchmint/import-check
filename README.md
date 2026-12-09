@@ -23,13 +23,21 @@ For `klanten.xlsx`, it writes two files in the same folder:
 
 ## Install
 
-Requires Node 22+ and the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli). Once published:
+Requires Node 22+ and the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli). Install straight from GitHub:
 
 ```sh
-sf plugins install @fetchmint/import-check
+sf plugins install https://github.com/fetchmint/import-check
 ```
 
-From source:
+The Salesforce CLI asks once to confirm because the plugin is not digitally signed; that is normal for plugins not made by Salesforce. Adding it to `unsignedPluginAllowList.json` skips the prompt.
+
+To update, reinstall with the same command. To uninstall:
+
+```sh
+sf plugins uninstall @fetchmint/import-check
+```
+
+From source (for development):
 
 ```sh
 git clone https://github.com/fetchmint/import-check.git && cd import-check

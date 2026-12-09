@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "author": "Fetchmint (Kristof Schockaert)",
   "license": "MIT",
+  "files": [
+    "lib"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
@@ -29,6 +32,7 @@
   },
   "scripts": {
     "build": "tsc -p . --pretty",
+    "prepare": "npm run build",
     "lint": "eslint src test",
     "test": "mocha \"test/**/*.test.ts\""
   },

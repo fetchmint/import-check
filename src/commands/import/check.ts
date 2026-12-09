@@ -48,7 +48,7 @@ const checkFlags = {
   operation: Flags.option({ summary: 'How the file will be loaded.', options: ['insert', 'update', 'upsert'] as const, default: 'insert' })(),
   'match-field': Flags.string({ summary: 'Field that identifies existing records: Id for update, an external ID for upsert.' }),
   mapping: Flags.file({ summary: 'Mapping file from "sf import mapping" (columns and value maps).', exists: true }),
-  lang: Flags.option({ summary: 'Language of the messages in the checked file.', options: ['en', 'nl', 'fr'] as const, default: 'en' })(),
+  lang: Flags.option({ summary: 'Language of the messages in the checked file and of the questions.', options: ['en', 'nl', 'fr'] as const, default: 'en' })(),
   interactive: interactiveFlag,
 };
 

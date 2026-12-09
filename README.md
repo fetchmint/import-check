@@ -8,7 +8,7 @@ A client sends an export, you load it, and hundreds of rows fail with `INVALID_O
 
 For `klanten.xlsx`, it writes two files in the same folder:
 
-- **`klanten.checked.xlsx`:** Highlights problem cells (red for errors, amber for warnings, blue for safe fixes) with comments in plain English, Dutch, or French. Fixed cells show the corrected value in the comment. Includes a Summary tab and a Fields tab listing the mapped fields, then every other field you can fill, with allowed values.
+- **`klanten.checked.xlsx`:** Highlights problem cells (red for errors, amber for warnings, blue for safe fixes) with comments in plain English, Dutch, or French. Fixed cells show the corrected value in the comment. Includes a Summary tab and a Fields tab listing the mapped fields first, followed by all other fields you can fill in and their allowed values.
 - **`klanten.clean.csv`:** Rows without errors, with safe fixes applied and lookups resolved to IDs. Ready for Data Loader or `sf data import bulk`.
 
 ![The checked Excel file](media/checked.png)
@@ -25,11 +25,11 @@ For `klanten.xlsx`, it writes two files in the same folder:
 
 ### Getting started
 
-1. Install the Salesforce CLI with its installer: [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). Git is not needed.
-2. Log in to the org: `sf org login web --alias <name>`
+1. Download and run the Salesforce CLI installer from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). Git is not needed.
+2. Open a terminal and log in to your org: `sf org login web --alias <name>` (replace `<name>` with any short name for the org).
 3. Install the plugin: `sf plugins install https://github.com/fetchmint/import-check`
 
-Then run `sf import check` in the folder with the file and answer the questions.
+Then go to the folder with your file, run `sf import check`, and answer the questions.
 
 ### Details
 
@@ -59,23 +59,23 @@ Adds one topic to the Salesforce CLI: `sf import check` and `sf import mapping`.
 
 ## Usage
 
-In the folder with the file, run:
+From the folder containing your file, run:
 
 ```sh
 sf import check
 ```
 
-![sf import check asking for the file, the object and a field for an unmatched column](media/guided.gif)
+![sf import check asking for the file, the object, and a field for an unmatched column](media/guided.gif)
 
-It asks for the file, the org, the object, and whether to insert, update, or upsert. For every column it can't match, it lists the fields to choose from, with suggestions first; type to search. It can save your choices as `<file>.mapping.yaml` and ends with the command line that repeats the run without questions. Questions follow `--lang`. `sf import mapping` asks the same way.
+It asks you to pick the file, the org, the object, and whether to insert, update, or upsert. For every column it can't match, it lists the available fields with suggestions at the top; start typing to search. It can save your choices to `<file>.mapping.yaml` for next time, and at the end it prints the command to repeat the run without questions. The questions follow `--lang`. `sf import mapping` works interactively in the same way.
 
-With flags, for scripts and repeat runs:
+For scripts and repeat runs, pass flags directly:
 
 ```sh
 # 1. Check a file (insert is the default)
 sf import check --file klanten.xlsx --sobject Account --target-org klant-uat --lang nl
 
-# 2. Some columns didn't match? Generate a mapping file and edit it (it ends with a list of all fields)
+# 2. Some columns didn't match? Generate a mapping file and edit it (all fields are listed at the bottom)
 sf import mapping --file klanten.xlsx --sobject Account --target-org klant-uat
 
 # 3. Reuse the mapping in the next round (upsert on an external ID)
@@ -83,14 +83,14 @@ sf import check --file klanten.xlsx --sobject Account --target-org klant-uat \
   --mapping klanten.mapping.yaml --operation upsert --match-field Customer_Number__c
 ```
 
-Other flags: `--sheet <name>` picks a worksheet; `--interactive` asks about unmatched columns even when all flags are given; `--json` prints machine-readable output. With `--json`, without a terminal, or in CI, nothing is asked: a missing flag is an error (exit code `2`).
+Other flags: `--sheet <name>` picks a worksheet; `--interactive` asks you to map unmatched columns even when all flags are given; `--json` prints machine-readable output. When running with `--json`, without a terminal, or in CI, no questions are asked: a missing flag returns an error (exit code `2`).
 
 ## What it checks
 
 | Check | Details |
 |---|---|
 | **File** | `.xlsx` (first sheet or `--sheet`) or `.csv`. Detects `;` or `,`, UTF-8 (with or without BOM) or Windows-1252, and title rows above the header. Skips and reports empty rows. |
-| **Columns** | Matches API name, label, or common Dutch and French names. Suggests "did you mean…?" for unknown columns (typos like `Emial`, Dutch or French words like `Lead bron`); a suggestion is never applied without you. Flags read-only fields. |
+| **Columns** | Matches API name, label, or common Dutch and French names. Suggests "did you mean…?" for unknown columns (typos like `Emial`, or Dutch and French headers like `Lead bron`), but never applies a suggestion without your confirmation. Flags read-only fields. |
 | **Required fields** | On insert (and new rows on upsert), fields that can't be empty and have no default. On update or upsert, the match field. |
 | **Types** | Numbers and currency (precision, decimal comma), percent, dates (`dd/mm/yyyy`, ISO, Excel serial numbers; catches `31/02`), date-times, yes/no (`ja/nee/oui/non/x/1/0`…), email, URL, text length, multi-select format. |
 | **Picklists** | Active values only, per record type. Fixes case and spacing. Checks dependent picklists. Unrestricted picklists raise a warning, not an error. |

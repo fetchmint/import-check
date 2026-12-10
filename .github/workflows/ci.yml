@@ -5,6 +5,7 @@ jobs:
   test:
     name: test (${{ matrix.os }}, node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -26,6 +27,7 @@ jobs:
   install:
     name: install (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -53,7 +55,8 @@ jobs:
       # The way the README says to install: straight from GitHub (npm builds lib/ with the prepare script).
       - name: sf plugins install (GitHub URL)
         if: github.event_name == 'push'
+        timeout-minutes: 10
         run: |
           sf plugins uninstall @fetchmint/import-check
-          echo y | sf plugins install "${{ github.server_url }}/${{ github.repository }}#${{ github.sha }}"
+          echo y | sf plugins install --verbose "${{ github.server_url }}/${{ github.repository }}#${{ github.sha }}"
           sf import check --help

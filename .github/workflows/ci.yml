@@ -1,9 +1,13 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
     name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -27,11 +31,12 @@ jobs:
         if: runner.os == 'Linux'
       - run: npm test
 
-  # Install the plugin into a fresh Salesforce CLI, the way users do, and check that its commands load.
+  # Install the plugin into a fresh Salesforce CLI the way users do: the packed file that a release attaches.
   install:
     name: install (${{ matrix.os }})
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -46,23 +51,50 @@ jobs:
           node-version: 22
       - run: npm install --global @salesforce/cli
       - run: sf --version
-      # The checked-out code, packed as npm would publish it. "y" answers the unsigned-plugin question.
-      - name: sf plugins install (this checkout)
+      - name: Pack
         run: |
           npm ci
           npm pack --pack-destination "$RUNNER_TEMP"
           tarball=$(node -p "require('path').join(process.env.RUNNER_TEMP, 'fetchmint-import-check-' + require('./package.json').version + '.tgz').replace(/\\\\/g, '/')")
-          echo y | sf plugins install "file:$tarball"
+          echo "TARBALL=$tarball" >> "$GITHUB_ENV"
+      # "y" answers the unsigned-plugin question.
+      - name: sf plugins install (packed file)
+        run: |
+          start=$(date +%s)
+          echo y | sf plugins install "file:$TARBALL"
+          echo "Install took $(( $(date +%s) - start )) seconds"
       - run: sf plugins
       - run: sf import check --help
       - run: sf import mapping --help
-      # The way the README says to install: straight from GitHub (npm builds lib/ with the prepare script).
-      - name: sf plugins install (GitHub URL)
-        if: github.event_name == 'push'
-        timeout-minutes: 30
+      # Building from source on the user's machine still works (the prepare script builds lib/). Slow on Windows, so Linux only.
+      - name: sf plugins install (from source on GitHub)
+        if: github.event_name == 'push' && runner.os == 'Linux'
         run: |
           sf plugins uninstall @fetchmint/import-check
-          start=$(date +%s)
           echo y | sf plugins install "${{ github.server_url }}/${{ github.repository }}#${{ github.sha }}"
-          echo "GitHub install took $(( $(date +%s) - start )) seconds"
           sf import check --help
+
+  # Run by hand (Actions tab, "Run workflow") after publishing a release: installs with the README command.
+  latest-release:
+    name: latest release (${{ matrix.os }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global @salesforce/cli
+      - name: sf plugins install (latest release)
+        run: |
+          start=$(date +%s)
+          echo y | sf plugins install "${{ github.server_url }}/${{ github.repository }}/releases/latest/download/import-check.tgz"
+          echo "Install took $(( $(date +%s) - start )) seconds"
+      - run: sf import check --help

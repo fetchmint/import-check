@@ -52,6 +52,15 @@ jobs:
       - run: sf plugins
       - run: sf import check --help
       - run: sf import mapping --help
+      # Temporary: the GitHub install hangs on Windows. Run npm directly with a live log to see where.
+      - name: npm install from GitHub (Windows diagnosis)
+        if: runner.os == 'Windows' && github.event_name == 'push'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          mkdir -p "$RUNNER_TEMP/gh-install" && cd "$RUNNER_TEMP/gh-install"
+          npm init -y > /dev/null
+          npm install --loglevel silly --foreground-scripts "github:${{ github.repository }}#${{ github.sha }}"
       # The way the README says to install: straight from GitHub (npm builds lib/ with the prepare script).
       - name: sf plugins install (GitHub URL)
         if: github.event_name == 'push'

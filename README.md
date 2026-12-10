@@ -27,21 +27,27 @@ For `klanten.xlsx`, it writes two files in the same folder:
 
 1. Download and run the Salesforce CLI installer from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). Git is not needed.
 2. Open a terminal and log in to your org: `sf org login web --alias <name>` (replace `<name>` with any short name for the org).
-3. Install the plugin: `sf plugins install fetchmint/import-check`
+3. Install the plugin:
+
+   ```sh
+   sf plugins install https://github.com/fetchmint/import-check/releases/latest/download/import-check.tgz
+   ```
 
 Then go to the folder with your file, run `sf import check`, and answer the questions.
 
 ### Details
 
-Requires Node 22+ and the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli). Install straight from GitHub:
+Requires Node 22+ and the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli). Install the plugin from the latest release:
 
 ```sh
-sf plugins install fetchmint/import-check
+sf plugins install https://github.com/fetchmint/import-check/releases/latest/download/import-check.tgz
 ```
 
-The Salesforce CLI asks once to confirm because the plugin is not digitally signed; that is normal for plugins not made by Salesforce. Adding it to `unsignedPluginAllowList.json` skips the prompt.
+The Salesforce CLI asks you to confirm once because the plugin is not digitally signed. That is normal for plugins not made by Salesforce. To skip the prompt, add the plugin to `unsignedPluginAllowList.json`.
 
-To update, reinstall with the same command. To uninstall:
+Each release includes a `SHA256SUMS` file and a GitHub build attestation. To verify a downloaded copy, run `gh attestation verify import-check.tgz -R fetchmint/import-check`.
+
+To update to the latest release, run the install command again. To uninstall:
 
 ```sh
 sf plugins uninstall @fetchmint/import-check

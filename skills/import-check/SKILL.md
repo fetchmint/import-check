@@ -33,8 +33,8 @@ sf org list --json
 ```
 
 - No `sf`: ask the human to install the Salesforce CLI from https://developer.salesforce.com/tools/salesforcecli.
-- Plugin missing: install with `sf plugins install fetchmint/import-check`. Because the
-  plugin is unsigned, `sf` asks to confirm; get the human's go-ahead first, then answer with
+- Plugin missing: install with `sf plugins install https://github.com/fetchmint/import-check/releases/latest/download/import-check.tgz`. Because the
+  plugin is unsigned, `sf` prompts for confirmation. Ask the human first, then run
   `echo y | sf plugins install …`.
 - Org: use the `alias` of an org in `sf org list --json` (`result.nonScratchOrgs`, `result.sandboxes`, …)
   with `connectedStatus` "Connected". Ask which one if there are several. If none are connected, ask the

@@ -51,7 +51,10 @@ jobs:
       - name: Pack
         run: |
           npm ci
+          npm run build
+          npm pkg delete scripts.prepare
           npm pack --pack-destination "$RUNNER_TEMP"
+          git checkout package.json
           tarball=$(node -p "require('path').join(process.env.RUNNER_TEMP, 'fetchmint-import-check-' + require('./package.json').version + '.tgz').replace(/\\\\/g, '/')")
           echo "TARBALL=$tarball" >> "$GITHUB_ENV"
       # "y" answers the unsigned-plugin question.

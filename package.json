@@ -1,7 +1,7 @@
 {
   "name": "@fetchmint/import-check",
   "description": "Fetchmint Import Check: a plugin for the Salesforce CLI that checks Excel and CSV files against a Salesforce org before you import them.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Fetchmint (Kristof Schockaert)",
   "license": "MIT",
   "files": [

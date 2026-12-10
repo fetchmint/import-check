@@ -35,6 +35,8 @@ jobs:
       - name: Package
         run: |
           mkdir -p dist
+          # lib/ is built above; without the prepare script, npm installs the package without a build step or warning.
+          npm pkg delete scripts.prepare
           npm pack --pack-destination dist
           mv dist/*.tgz dist/import-check.tgz
           (cd dist && sha256sum * > SHA256SUMS)

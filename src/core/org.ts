@@ -14,6 +14,8 @@ export type Field = {
   createable: boolean;
   updateable: boolean;
   externalId: boolean;
+  unique?: boolean;
+  caseSensitive?: boolean;
   nameField: boolean;
   restrictedPicklist: boolean;
   dependentPicklist?: boolean;

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="534" viewBox="0 0 1200 534" role="img" aria-labelledby="title description">
+  <title id="title">How Import Check reads Salesforce and writes the reports</title>
+  <desc id="description">On the local computer the Salesforce CLI reads Excel or CSV and an optional mapping. The checker requests metadata and searches for matching records in Salesforce. It writes an annotated workbook and a CSV locally. A person decides whether to load the CSV.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#087360" d="M0 0 8 4 0 8Z"/></marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #102f2e; font-size: 22px }
+      .label { font-size: 17px; font-weight: bold; letter-spacing: 2px; fill: #087360 }
+      .heading { font-size: 26px; font-weight: bold }
+      .light { fill: #fff }
+      .sub { fill: #49635e; font-size: 21px }
+      .flow { fill: none; stroke: #087360; stroke-width: 3; marker-end: url(#arrow) }
+    </style>
+  </defs>
+  <rect width="1200" height="534" rx="20" fill="#f2f5ed"/>
+  <text class="label" x="35" y="46">ON YOUR MACHINE</text>
+  <rect x="34" y="114" width="274" height="161" rx="14" fill="#fff" stroke="#bfd1c8" stroke-width="2"/>
+  <text class="heading" x="58" y="162">Excel or CSV</text>
+  <text class="sub" x="58" y="205">Original rows</text>
+  <text class="sub" x="58" y="238">Optional YAML map</text>
+  <path class="flow" d="M308 195H375"/>
+  <rect x="381" y="80" width="388" height="228" rx="16" fill="#103633"/>
+  <text x="411" y="128" class="heading light">sf import check</text>
+  <path stroke="#537773" d="M411 150H738"/>
+  <text x="411" y="190" class="light">Map columns to fields</text>
+  <text x="411" y="231" class="light">Validate and resolve IDs</text>
+  <text x="411" y="272" class="light">Classify each row</text>
+  <path class="flow" d="M769 195H805V117H837"/>
+  <path class="flow" d="M805 195V271H837"/>
+  <rect x="843" y="56" width="323" height="122" rx="14" fill="#fff" stroke="#bfd1c8" stroke-width="2"/>
+  <text class="heading" x="867" y="101">Checked workbook</text>
+  <text class="sub" x="867" y="142">All rows with cell notes</text>
+  <rect x="843" y="210" width="323" height="122" rx="14" fill="#d5efdf" stroke="#95c7af" stroke-width="2"/>
+  <text class="heading" x="867" y="255">CSV for review</text>
+  <text class="sub" x="867" y="296">Only rows without errors</text>
+  <path d="M34 373H1166" stroke="#96b9ac" stroke-width="2" stroke-dasharray="7 7"/>
+  <path class="flow" d="M473 308V426"/>
+  <path class="flow" d="M679 432V314"/>
+  <text class="sub" x="446" y="357" text-anchor="end">Metadata requests and lookup keys</text>
+  <text class="sub" x="706" y="357">Field rules and matching records</text>
+  <rect x="34" y="432" width="1132" height="74" rx="14" fill="#fff" stroke="#bfd1c8" stroke-width="2"/>
+  <text x="58" y="478" class="heading">Salesforce</text>
+  <text x="299" y="477">Object describe</text>
+  <text x="512" y="477">UI API picklists</text>
+  <text x="727" y="477">SOQL queries</text>
+  <text x="1139" y="476" class="label" text-anchor="end">READ ONLY</text>
+</svg>

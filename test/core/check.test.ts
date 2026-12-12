@@ -54,7 +54,7 @@ describe('checkSheet', () => {
       '6:Moederbedrijf:lookup.ambiguous',
       '7:Eigenaar:owner.inactive',
       '7:Land:fix.country',
-      '8:Klantnummer:duplicate.org',
+      '8:Klantnummer:duplicate.unique',
       '8:Land:country.invalid',
       '9:Algemeen e-mailadres:duplicate.file',
       '9:Eigenaar:lookup.notFound',

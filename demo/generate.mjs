@@ -172,7 +172,7 @@ const k = (test, column, value, check) => {
 };
 
 plant(KLANTEN, 1, 'Webiste', 'column.unknown');
-for (let n = 3; n <= 7; n++) k(undefined, 'Klantnummer', `K-000${n}`, 'duplicate.org');
+for (let n = 3; n <= 7; n++) k(undefined, 'Klantnummer', `K-000${n}`, 'duplicate.unique');
 for (let n = 0; n < 4; n++) k(isKlant, 'Recordtype', 'Customer'); // record type by DeveloperName: valid
 for (const v of ['horeca', 'RETAIL', ' KMO ', 'overheid', 'Retail ', 'kmo']) k(isKlant, 'Segment', v, 'fix.picklist');
 for (let n = 0; n < 2; n++) k(isKlant, 'Segment', 'Logistiek', 'picklist.recordType');
@@ -288,16 +288,23 @@ The fictional client Bakkerijgroep De Smet sends two exports to load into Salesf
 - \`klanten.xlsx\`: ${klanten.length} accounts (sheet "Klanten")
 - \`contacten.xlsx\`: ${contacten.length} contacts (sheet "Contacten")
 
-To try it on a Developer Edition org:
+Run \`npm run demo\` after \`npm ci\` to reproduce the reports offline with the fixture org.
+The account file has five unique customer numbers already in use. Insert excludes those rows.
+
+## Optional Salesforce setup
+
+Use an empty, disposable Developer Edition org with the alias \`demo\`. These setup commands
+deploy metadata, assign a permission set, create accounts and create or update users.
+The two checks only read the org. Local settings such as State and Country Picklists can change the findings.
 
 \`\`\`sh
-cd demo && sf project deploy start --target-org <alias> && cd ..
-node demo/seed.mjs --target-org <alias>
-sf import check --file demo/klanten.xlsx --sobject Account --target-org <alias>
-sf import check --file demo/contacten.xlsx --sobject Contact --target-org <alias>
+cd demo && sf project deploy start --target-org demo && cd ..
+node demo/seed.mjs --target-org demo
+sf import check --file demo/klanten.xlsx --sobject Account --target-org demo
+sf import check --file demo/contacten.xlsx --sobject Contact --target-org demo
 \`\`\`
 
-The check must report exactly the problems below (${expected.length} cells) and nothing else.
+The offline test expects exactly the findings below (${expected.length} cells) and nothing else.
 Row is the Excel row number; the header is row 1.
 
 | File | Row | Column | Check |

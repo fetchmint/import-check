@@ -91,10 +91,11 @@ export async function checkSheet(sheet: Sheet, org: OrgClient, opts: Options): P
   const exists = await checkDuplicates(ctx, org, operation, matchCol, log);
   checkRequired(ctx, operation, matchCol, exists);
 
-  const rowStatus = sheet.rows.map((_, r) => {
-    const sev = new Set(issues.filter((i) => i.row === r).map((i) => i.severity));
-    return sev.has('error') ? 'error' : sev.has('warning') ? 'warning' : 'ok';
-  });
+  const rowStatus: Result['rowStatus'] = sheet.rows.map(() => 'ok');
+  for (const { row, severity } of issues) {
+    if (row === undefined || severity === 'fixed' || rowStatus[row] === 'error') continue;
+    rowStatus[row] = severity;
+  }
   return {
     sheet,
     describe,
@@ -144,7 +145,6 @@ async function loadPicklists(org: OrgClient, sobject: string, recordTypes: Set<s
   return Object.fromEntries(entries);
 }
 
-/** Allowed values per mapped field, for the Fields tab: picklist values, record type names, country names. */
 /** Allowed values per field (picklists, record types, countries), for the Fields tab. */
 function allowedByField(describe: Describe, pv: PicklistValues | undefined): Record<string, string[]> {
   const allowed: Record<string, string[]> = {};

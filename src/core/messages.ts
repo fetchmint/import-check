@@ -220,7 +220,7 @@ export const CHECKS = {
     severity: 'error',
     title: { en: 'Ambiguous name', nl: 'Naam niet uniek', fr: 'Nom ambigu' },
     message: {
-      en: '{count} records of {object} are called "{value}". Use the ID instead:\n{candidates}',
+      en: '{count} {object} records are called "{value}". Use the ID instead:\n{candidates}',
       nl: '{count} records van {object} heten "{value}". Gebruik de ID:\n{candidates}',
       fr: '{count} enregistrements {object} s’appellent « {value} ». Utilisez l’ID :\n{candidates}',
     },
@@ -270,11 +270,20 @@ export const CHECKS = {
       fr: 'Même {field} que la ligne {row} ; chaque enregistrement ne peut figurer qu’une fois.',
     },
   },
+  'duplicate.unique': {
+    severity: 'error',
+    title: { en: 'Unique ID already in use', nl: 'Unieke ID al in gebruik', fr: 'Identifiant unique déjà utilisé' },
+    message: {
+      en: '{field} "{value}" must be unique. Check the existing {object} record before inserting.',
+      nl: '{field} "{value}" moet uniek zijn. Controleer het bestaande {object}-record vóór het invoegen.',
+      fr: '{field} « {value} » doit être unique. Vérifiez l’enregistrement {object} existant avant l’insertion.',
+    },
+  },
   'duplicate.org': {
     severity: 'warning',
     title: { en: 'Already exists in org', nl: 'Bestaat al in de org', fr: 'Existe déjà dans l’org' },
     message: {
-      en: 'A {object} with {field} "{value}" already exists. Use upsert instead of insert?',
+      en: '{field} "{value}" already matches an existing {object} record. Use upsert instead of insert?',
       nl: 'Er bestaat al een {object} met {field} "{value}". Upsert gebruiken in plaats van insert?',
       fr: 'Un {object} avec {field} « {value} » existe déjà. Utiliser upsert au lieu d’insert ?',
     },

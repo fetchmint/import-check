@@ -3,8 +3,8 @@
 Output media/guided.gif
 Set Shell bash
 Set FontSize 16
-Set Width 1500
-Set Height 800
+Set Width 1310
+Set Height 480
 Set Padding 24
 Set Theme "Catppuccin Mocha"
 Set TypingSpeed 60ms
@@ -33,11 +33,6 @@ Wait+Screen@60s /column "Webiste"/
 Sleep 3s
 Enter
 Wait+Screen@30s /Save this mapping/
-Sleep 1.5s
-Enter
-Wait+Screen@120s /without questions/
 Sleep 3s
-Type "n"
-Sleep 500ms
-Enter
-Sleep 4s
+Hide
+Ctrl+C

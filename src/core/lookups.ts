@@ -9,7 +9,7 @@ const CHUNK = 200;
 
 export const soqlString = (s: string): string => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
-/** One SOQL query per field (split in chunks of 200 values to stay under URL limits), never one per row. */
+/** Send at most 200 distinct keys per query for each kind of match. */
 async function queryIn(org: OrgClient, select: string, from: string, fields: string[], values: string[]): Promise<SfRecord[]> {
   const out: SfRecord[] = [];
   for (let i = 0; i < values.length; i += CHUNK) {
@@ -39,14 +39,17 @@ function groupBy(records: SfRecord[], key: string): Map<string, SfRecord[]> {
 type Target = { describe: Describe; isUser: boolean; nameField: string; extra?: string };
 type Matches = { byId: Map<string, SfRecord>; byKey: Map<string, SfRecord[]>; byEmail: Map<string, SfRecord[]> };
 
-/** Query the related records for all distinct values of one lookup column: at most one query per kind of match. */
+/** Group related records by ID, name or external key before checking individual rows. */
 async function fetchMatches(org: OrgClient, t: Target, col: Column, distinct: string[]): Promise<Matches> {
   const name = t.describe.name;
   const prefix = t.describe.keyPrefix;
   const ids = col.matchBy ? [] : distinct.filter((v) => looksLikeId(v) && isValidId(v) && (!prefix || v.startsWith(prefix)));
   const keys = distinct.filter((v) => col.matchBy ?? !looksLikeId(v));
   const m: Matches = { byId: new Map(), byKey: new Map(), byEmail: new Map() };
-  if (ids.length) m.byId = new Map((await queryIn(org, 'Id', name, ['Id'], ids)).map((rec) => [id15(rec.Id), rec]));
+  if (ids.length) {
+    const records = await queryIn(org, t.isUser ? 'Id, IsActive' : 'Id', name, ['Id'], ids);
+    m.byId = new Map(records.map((rec) => [id15(rec.Id), rec]));
+  }
   if (!keys.length) return m;
   if (col.matchBy) {
     const select = t.isUser ? `Id, IsActive, ${col.matchBy}` : `Id, ${col.matchBy}`;
@@ -61,17 +64,21 @@ async function fetchMatches(org: OrgClient, t: Target, col: Column, distinct: st
   return m;
 }
 
+function resolveId({ add, values }: Ctx, t: Target, at: number, m: Matches, r: number, text: string): void {
+  const td = t.describe;
+  const record = m.byId.get(id15(text));
+  if (!isValidId(text)) add('lookup.badId', r, at, { value: text });
+  else if (td.keyPrefix && !text.startsWith(td.keyPrefix)) add('lookup.wrongObject', r, at, { value: text, object: td.label });
+  else if (!record) add('lookup.notFound', r, at, { object: td.label, by: 'ID', value: text });
+  else if (t.isUser && record.IsActive === false) add('owner.inactive', r, at, { value: text });
+  else values[r][at] = record.Id;
+}
+
 function resolveCell(ctx: Ctx, t: Target, col: Column, m: Matches, r: number, text: string): void {
   const { add, values } = ctx;
   const at = col.index;
   const td = t.describe;
-  if (!col.matchBy && looksLikeId(text)) {
-    if (!isValidId(text)) add('lookup.badId', r, at, { value: text });
-    else if (td.keyPrefix && !text.startsWith(td.keyPrefix)) add('lookup.wrongObject', r, at, { value: text, object: td.label });
-    else if (!m.byId.has(id15(text))) add('lookup.notFound', r, at, { object: td.label, by: 'ID', value: text });
-    else values[r][at] = m.byId.get(id15(text))!.Id;
-    return;
-  }
+  if (!col.matchBy && looksLikeId(text)) return resolveId(ctx, t, at, m, r, text);
   let found = m.byKey.get(text.toLowerCase()) ?? [];
   if (t.isUser && !found.length) {
     // Several users can share an email; prefer the active one.
@@ -124,8 +131,8 @@ export async function resolveLookups(ctx: Ctx, org: OrgClient, log: (msg: string
 }
 
 /**
- * Duplicates within the file (match field: error; email fields: warning) and against the org
- * (match field and external IDs). Returns, per row, whether the record already exists in the org.
+ * Repeated match keys and unique external IDs on insert are errors. Other repeated emails are warnings.
+ * Return whether each row matches an existing record so upsert can apply the right required fields.
  */
 export async function checkDuplicates(
   ctx: Ctx,
@@ -136,18 +143,21 @@ export async function checkDuplicates(
 ): Promise<boolean[]> {
   const { describe, columns, sheet, values, add } = ctx;
   const exists = sheet.rows.map(() => false);
-  // 15-character IDs are case-sensitive; everything else compares case-insensitively.
-  const keyText = (r: number, col: Column): string => (col.field?.type === 'id' ? values[r][col.index] ?? '' : (values[r][col.index] ?? '').toLowerCase());
+  const key = (col: Column, value: string): string => {
+    if (col.field?.type === 'id') return id15(value);
+    return col.field?.caseSensitive ? value : value.toLowerCase();
+  };
+  const uniqueInsert = (col: Column): boolean => operation === 'insert' && Boolean(col.field?.externalId && col.field.unique);
 
-  const fileKeys = columns.filter((c) => c.status === 'mapped' && (c === matchCol || c.field?.type === 'email'));
+  const fileKeys = columns.filter((c) => c.status === 'mapped' && (c === matchCol || uniqueInsert(c) || c.field?.type === 'email'));
   for (const col of fileKeys) {
     const first = new Map<string, number>();
     sheet.rows.forEach((row, r) => {
-      const k = keyText(r, col);
+      const k = key(col, values[r][col.index] ?? '');
       if (!k) return;
       const prev = first.get(k);
       if (prev === undefined) first.set(k, r);
-      else add(col === matchCol ? 'duplicate.key' : 'duplicate.file', r, col.index, { field: col.header, row: sheet.rows[prev].line });
+      else add(col === matchCol || uniqueInsert(col) ? 'duplicate.key' : 'duplicate.file', r, col.index, { field: col.header, row: sheet.rows[prev].line });
     });
   }
 
@@ -157,14 +167,14 @@ export async function checkDuplicates(
     const distinct = [...new Set(sheet.rows.map((_, r) => values[r][col.index]).filter((v): v is string => !!v))];
     if (!distinct.length) continue;
     const found = await queryIn(org, name === 'Id' ? 'Id' : `Id, ${name}`, describe.name, [name], distinct);
-    const keys = new Set(found.map((rec) => (name === 'Id' ? id15(rec.Id) : lower(rec[name]))));
+    const keys = new Set(found.map((rec) => key(col, str(rec[name]))));
     log(`existing ${describe.name} by ${name}: ${found.length} of ${distinct.length}`);
     sheet.rows.forEach((_, r) => {
       const v = values[r][col.index];
       if (!v) return;
-      const hit = keys.has(name === 'Id' ? id15(v) : v.toLowerCase());
+      const hit = keys.has(key(col, v));
       if (col === matchCol) exists[r] = hit;
-      if (hit && operation === 'insert') add('duplicate.org', r, col.index, { object: describe.label, field: col.field!.label, value: v });
+      if (hit && operation === 'insert') add(uniqueInsert(col) ? 'duplicate.unique' : 'duplicate.org', r, col.index, { object: describe.label, field: col.field!.label, value: v });
       if (!hit && operation === 'update') add('update.notFound', r, col.index, { object: describe.label, field: col.field!.label, value: v });
     });
   }

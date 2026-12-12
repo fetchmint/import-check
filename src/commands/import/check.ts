@@ -75,7 +75,7 @@ const strictFlags = { ...orgFlags, ...optionFlags };
 export default class ImportCheck extends SfCommand<CheckResult> {
   public static readonly summary = 'Check an Excel or CSV file against an org before you import it.';
   public static readonly description =
-    'Reads the file, matches its columns to fields, and checks every value against the org: required fields, types, picklists per record type, dependent picklists, lookups, owners and duplicates. Writes <name>.checked.xlsx (problem cells coloured, with comments) and <name>.clean.csv (rows without errors, ready to load). Read-only: nothing is written to the org. Exit code 0 means no errors, 1 means errors were found, 2 means a usage or connection problem.\n\n' +
+    'Reads the file, matches its columns to fields, and checks every value against the org: required fields, types, picklists per record type, dependent picklists, lookups, owners and duplicates. Writes <name>.checked.xlsx (problem cells coloured, with comments) and <name>.clean.csv (rows without errors, including warnings). Read-only: nothing is written to the org. Exit code 0 means no errors, 1 means errors were found, 2 means a usage or connection problem.\n\n' +
     GUIDED_HELP;
 
   public static readonly examples = [
@@ -184,7 +184,7 @@ export default class ImportCheck extends SfCommand<CheckResult> {
     if (!cleanRows) return undefined;
     const command = loadCommand({ operation: result.operation, sobject: result.describe.name, file: cleanFile, org, matchField: result.matchField });
     this.log('');
-    this.log(`To load the ${cleanRows} clean rows (Import Check never loads anything itself):`);
+    this.log(`After review, load the ${cleanRows} rows manually. Import Check never runs this command:`);
     this.log(`  ${command}`);
     return command;
   }
@@ -214,7 +214,7 @@ export default class ImportCheck extends SfCommand<CheckResult> {
     }
     this.log('');
     this.log(`Wrote ${checked}`);
-    this.log(`      ${clean} (${cleanRows} rows ready to load)`);
+    this.log(`      ${clean} (${cleanRows} rows, including ${s.warnings} with warnings)`);
   }
 }
 

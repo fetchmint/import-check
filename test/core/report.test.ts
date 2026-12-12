@@ -84,8 +84,9 @@ describe('--json report', () => {
       [null, 'Onbekend', 'Horca', null, null, null, 'Niemandsland Nv', 'nobody@example.com', 'K-2000', 'Dubbel@example.be', null, null, null, null],
       ['Kopie Bv', 'Klant', 'Retail', null, null, null, null, null, 'K-2000', 'dubbel@example.be', null, null, null, null],
     ];
-    const result = await checkSheet(toSheet('test', grid), fixtureOrg(), { sobject: 'Account', operation: 'insert', mapping: { values: { Segment__c: { Logistiek: 'Retail' } } } });
+    const result = await checkSheet(toSheet('test', grid), fixtureOrg(), { sobject: 'Account', operation: 'insert', mapping: { values: { Segment__c: { Logistiek: 'Retail', Horca: 'private mapping value' } } } });
     const json = { columns: columnsJson(result.columns), ...issuesJson(result, Infinity) };
+    expect(JSON.stringify(json)).not.to.include('private mapping value');
     expect(new Set(json.issues.map((i) => i.check)).size).to.be.greaterThan(12);
     expect(leaked(result, json, metadata)).to.deep.equal([]);
   });

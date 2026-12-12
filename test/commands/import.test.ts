@@ -79,7 +79,7 @@ describe('sf import check / mapping', () => {
     expect(readFileSync(join(dir, 'klanten.clean.csv'), 'utf8').split('\n')[0]).to.match(/^Customer_Number__c,Name,RecordTypeId,/);
     const out = ux.log.getCalls().flatMap((c) => c.args).join('\n');
     expect(out).to.include('Top problems');
-    expect(out).to.include('klanten.clean.csv');
+    expect(out).to.include(`klanten.clean.csv (${result.cleanRows} rows, including ${result.warnings} with warnings)`);
     expect(out).to.include('Columns not imported');
     expect(out).to.include('Geen veld komt overeen met kolom "Webiste", dus ze wordt genegeerd. Bedoel je Website (Website)?');
     expect(out).not.to.include(testOrg.instanceUrl);
@@ -87,8 +87,30 @@ describe('sf import check / mapping', () => {
     // The next step is printed, never run.
     const csv = join(dir, 'klanten.clean.csv');
     const next = `sf data import bulk --file ${quoteArg(csv)} --sobject Account --target-org ${testOrg.username} --line-ending LF --wait 10`;
-    expect(out).to.include(`To load the ${result.cleanRows} clean rows (Import Check never loads anything itself):\n  ${next}`);
+    expect(out).to.include(`After review, load the ${result.cleanRows} rows manually. Import Check never runs this command:\n  ${next}`);
     expect(result.nextCommand).to.equal(next);
+  });
+
+  it('excludes existing and repeated unique numbers from inserts, but accepts an existing number for upsert', async () => {
+    const file = join(dir, 'customers.csv');
+    const args = ['--file', file, '--sobject', 'Account', '--target-org', testOrg.username, '--json'];
+    writeFileSync(file, 'Name,Klantnummer\nExisting,K-0001\nNew,K-1000\nRepeated,k-1000\n');
+    const insert = await ImportCheck.run(args);
+    expect(insert.issues.map((i) => [i.row, i.check])).to.deep.equal([[2, 'duplicate.unique'], [4, 'duplicate.key']]);
+    expect(readFileSync(insert.cleanFile, 'utf8')).to.equal('Name,Customer_Number__c\nNew,K-1000\n');
+    const upsert = await ImportCheck.run([...args, '--operation', 'upsert', '--match-field', 'Customer_Number__c']);
+    expect(readFileSync(upsert.cleanFile, 'utf8')).to.equal('Name,Customer_Number__c\nExisting,K-0001\nNew,K-1000\n');
+  });
+
+  it('keeps inactive owners and repeated update IDs out of the CSV', async () => {
+    const file = join(dir, 'owners.csv');
+    const active = '0055g00000Xy7PqAAJ';
+    const inactive = '0055g00000Xy7PrAAJ';
+    const account = '0015g00000Ab1CdAAJ';
+    writeFileSync(file, `Id,OwnerId\n${account},${active}\n0015g00000Ab1CeAAJ,${inactive}\n${account.slice(0, 15)},${active}\n`);
+    const result = await ImportCheck.run(['--file', file, '--sobject', 'Account', '--target-org', testOrg.username, '--operation', 'update', '--json']);
+    expect(result.issues.map((i) => [i.row, i.check])).to.deep.equal([[3, 'owner.inactive'], [4, 'duplicate.key']]);
+    expect(readFileSync(result.cleanFile, 'utf8')).to.equal(`Id,OwnerId\n${account},${active}\n`);
   });
 
   it('--json: totals as before, plus columns, issues without cell values, and the load command', async () => {

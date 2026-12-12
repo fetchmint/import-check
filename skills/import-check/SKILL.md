@@ -1,6 +1,6 @@
 ---
 name: import-check
-description: Check a client's Excel or CSV file against a Salesforce org before import with Fetchmint Import Check (sf import check). Use when asked to check, validate, or prepare an .xlsx or .csv file for a Salesforce import, map its columns to fields, or explain the problems to the client. Works only from JSON output so file contents never enter the conversation, and never writes to the org.
+description: Check a client's Excel or CSV file against a Salesforce org before import with Fetchmint Import Check (sf import check). Use when asked to check, validate, or prepare an .xlsx or .csv file for a Salesforce import, map its columns to fields, or explain the problems to the client. Works only from JSON output to avoid sharing raw data rows, and never writes to the org.
 ---
 
 # Fetchmint Import Check
@@ -89,7 +89,8 @@ Report to the human:
 - The row counts, the main problems (by `problems` count, in plain words), any columns not imported and why,
   and the mapping choices made.
 - The paths to the checked workbook and the clean CSV, plus `nextCommand` to load the clean rows after
-  review. Call out `duplicate.org` warnings (matching records already exist, so upsert may be better).
+  review. Flag `duplicate.unique` errors and `duplicate.org` warnings. Ask whether an existing record
+  should be updated before suggesting upsert. Version 0.1.1 can include unique ID conflicts in the CSV.
 - What is not checked: validation rules, flows, triggers, and duplicate rules only run when records are saved.
 
 Draft a short message to the client, in their language, to send with the checked workbook. Explain that red

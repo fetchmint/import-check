@@ -34,7 +34,8 @@
     "build": "tsc -p . --pretty",
     "prepare": "npm run build",
     "lint": "eslint src test",
-    "test": "mocha \"test/**/*.test.ts\""
+    "test": "mocha \"test/**/*.test.ts\"",
+    "demo": "node --loader ts-node/esm demo/offline.mjs"
   },
   "dependencies": {
     "@inquirer/confirm": "^6.4.2",

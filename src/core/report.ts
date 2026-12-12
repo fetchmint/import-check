@@ -73,13 +73,14 @@ const SAFE: Record<CheckId, string> = {
   'recordType.unknown': 'The value is not a record type of {object}. Available: {allowed}.',
   'recordType.unavailable': 'The record type is inactive or not available to your user.',
   'lookup.notFound': 'No {object} found with this {by}.',
-  'lookup.ambiguous': '{count} records of {object} have this name. Use the ID instead.',
+  'lookup.ambiguous': '{count} {object} records have this name. Use the ID instead.',
   'lookup.badId': 'The value is not a valid Salesforce ID (wrong checksum).',
   'lookup.wrongObject': 'The value is not the ID of a {object}.',
   'owner.inactive': 'The user is inactive and cannot own records.',
   'duplicate.file': 'Same {field} as row {row}.',
   'duplicate.key': 'Same {field} as row {row}; each record can appear only once.',
-  'duplicate.org': 'A {object} with this {field} already exists. Use upsert instead of insert?',
+  'duplicate.unique': '{field} must be unique. Check the existing {object} record before inserting.',
+  'duplicate.org': 'This {field} already matches an existing {object} record. Use upsert instead of insert?',
   'update.notFound': 'No {object} with this {field} exists, so it cannot be updated.',
   'country.invalid': 'The value is not a country this org knows.',
   'fix.picklist': 'Changed the value to the allowed picklist value "{to}" (case or spacing).',
@@ -112,11 +113,10 @@ export function columnsJson(columns: Column[]): ColumnJson[] {
 }
 
 /** The fix to show for a fixed cell, only when the new value comes from the org. */
-function orgFix(i: Issue, field: Field | undefined): string | undefined {
+function orgFix(i: Issue): string | undefined {
   const to = i.params.to === undefined ? undefined : String(i.params.to);
   if (i.check === 'fix.picklist' || i.check === 'fix.country') return to;
-  // A value map writes what the mapping file says; for a picklist that is one of the org's values.
-  if (i.check === 'fix.valueMap' && (field?.type === 'picklist' || field?.type === 'multipicklist')) return to;
+  // A mapping file can supply arbitrary text, even for a picklist.
   return undefined;
 }
 
@@ -141,7 +141,7 @@ export function issuesJson(result: Result, max = MAX_ISSUES): IssuesJson {
     let suggestion: string | undefined;
     if (i.check === 'column.unknown' && col?.suggested) suggestion = col.suggested.name;
     if (i.check === 'picklist.invalid' && i.params.suggestion !== undefined) suggestion = String(i.params.suggestion);
-    const fix = orgFix(i, field);
+    const fix = orgFix(i);
     if (fix !== undefined) params.to = fix;
     const hint = suggestion === undefined ? '' : fill(HINTS.didYouMean.en, { suggestion: i.check === 'column.unknown' ? String(i.params.suggestion) : `"${suggestion}"` });
     return {

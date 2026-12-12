@@ -20,19 +20,21 @@ export function fixtureOrg(records: Record<string, SfRecord[]> = json(join(FIXTU
     picklistValues: async (sobject, rt) => json<Record<string, PicklistValues[string]>>(join(FIXTURES, 'picklists', sobject, `${rt}.json`)),
     query: async (soql) => {
       queries.push(soql);
-      const m = /^SELECT .+? FROM (\w+) WHERE (.+)$/.exec(soql);
+      const m = /^SELECT (.+?) FROM (\w+) WHERE (.+)$/.exec(soql);
       if (!m) throw new Error(`Unsupported SOQL in fixture org: ${soql}`);
-      const conditions = m[2].split(/ OR (?=\w+ IN \()/).map((c) => {
+      const fields = m[1].split(', ');
+      const conditions = m[3].split(/ OR (?=\w+ IN \()/).map((c) => {
         const [, field, list] = /^(\w+) IN \((.*)\)$/.exec(c)!;
         const values = [...list.matchAll(/'((?:\\.|[^'\\])*)'/g)].map((v) => v[1].replace(/\\(.)/g, '$1'));
         return { field, values: new Set(values.map((v) => (field === 'Id' ? v.slice(0, 15) : v.toLowerCase()))) };
       });
-      return (records[m[1]] ?? []).filter((r) =>
+      const matches = (records[m[2]] ?? []).filter((r) =>
         conditions.some(({ field, values }) => {
           const v = typeof r[field] === 'string' ? r[field] : '';
           return values.has(field === 'Id' ? v.slice(0, 15) : v.toLowerCase());
         })
       );
+      return matches.map((r) => Object.fromEntries(fields.map((f) => [f, r[f]])) as SfRecord);
     },
   };
 }

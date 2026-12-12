@@ -7,16 +7,23 @@ The fictional client Bakkerijgroep De Smet sends two exports to load into Salesf
 - `klanten.xlsx`: 300 accounts (sheet "Klanten")
 - `contacten.xlsx`: 500 contacts (sheet "Contacten")
 
-To try it on a Developer Edition org:
+Run `npm run demo` after `npm ci` to reproduce the reports offline with the fixture org.
+The account file has five unique customer numbers already in use. Insert excludes those rows.
+
+## Optional Salesforce setup
+
+Use an empty, disposable Developer Edition org with the alias `demo`. These setup commands
+deploy metadata, assign a permission set, create accounts and create or update users.
+The two checks only read the org. Local settings such as State and Country Picklists can change the findings.
 
 ```sh
-cd demo && sf project deploy start --target-org <alias> && cd ..
-node demo/seed.mjs --target-org <alias>
-sf import check --file demo/klanten.xlsx --sobject Account --target-org <alias>
-sf import check --file demo/contacten.xlsx --sobject Contact --target-org <alias>
+cd demo && sf project deploy start --target-org demo && cd ..
+node demo/seed.mjs --target-org demo
+sf import check --file demo/klanten.xlsx --sobject Account --target-org demo
+sf import check --file demo/contacten.xlsx --sobject Contact --target-org demo
 ```
 
-The check must report exactly the problems below (69 cells) and nothing else.
+The offline test expects exactly the findings below (69 cells) and nothing else.
 Row is the Excel row number; the header is row 1.
 
 | File | Row | Column | Check |
@@ -33,12 +40,12 @@ Row is the Excel row number; the header is row 1.
 | klanten.xlsx | 1 | Webiste | column.unknown |
 | klanten.xlsx | 2 | Omzet | fix.decimal |
 | klanten.xlsx | 3 | Land | fix.country |
-| klanten.xlsx | 5 | Klantnummer | duplicate.org |
-| klanten.xlsx | 9 | Klantnummer | duplicate.org |
+| klanten.xlsx | 5 | Klantnummer | duplicate.unique |
+| klanten.xlsx | 9 | Klantnummer | duplicate.unique |
 | klanten.xlsx | 11 | Land | fix.country |
 | klanten.xlsx | 23 | Moederbedrijf | lookup.ambiguous |
 | klanten.xlsx | 24 | Land | fix.country |
-| klanten.xlsx | 28 | Klantnummer | duplicate.org |
+| klanten.xlsx | 28 | Klantnummer | duplicate.unique |
 | klanten.xlsx | 29 | Algemeen e-mailadres | duplicate.file |
 | klanten.xlsx | 30 | Omzet | fix.decimal |
 | klanten.xlsx | 33 | Land | fix.country |
@@ -48,13 +55,13 @@ Row is the Excel row number; the header is row 1.
 | klanten.xlsx | 46 | Segment | picklist.recordType |
 | klanten.xlsx | 54 | Segment | fix.picklist |
 | klanten.xlsx | 55 | Segment | fix.picklist |
-| klanten.xlsx | 58 | Klantnummer | duplicate.org |
+| klanten.xlsx | 58 | Klantnummer | duplicate.unique |
 | klanten.xlsx | 77 | Land | fix.country |
 | klanten.xlsx | 89 | Land | fix.country |
 | klanten.xlsx | 90 | Vestiging | type.tooLong |
 | klanten.xlsx | 94 | Klant sinds | fix.date |
 | klanten.xlsx | 99 | Klant sinds | fix.date |
-| klanten.xlsx | 105 | Klantnummer | duplicate.org |
+| klanten.xlsx | 105 | Klantnummer | duplicate.unique |
 | klanten.xlsx | 106 | Klant sinds | fix.date |
 | klanten.xlsx | 109 | Land | fix.country |
 | klanten.xlsx | 111 | Klant sinds | type.dateImpossible |
